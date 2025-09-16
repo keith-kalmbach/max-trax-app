@@ -1,12 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
+import { apiService, Tool } from "../../services/api";
 
-export type ToolItem = {
-  id: string;
-  name: string;
-  description?: string;
-  category?: string;
-  [key: string]: any;
-};
+export type ToolItem = Tool;
 
 export type Column = {
   key: string;
@@ -25,12 +20,16 @@ export type ToolListTabProps = {
 };
 
 const defaultColumns: Column[] = [
+  { key: "tool_id", label: "Tool ID" },
   { key: "name", label: "Name" },
   { key: "description", label: "Description" },
   { key: "category", label: "Category" },
+  { key: "status", label: "Status" },
+  { key: "location_code", label: "Location" },
 ];
 
-export default function ToolListTab({
+
+function ToolListComponent({
   items = [],
   columns = defaultColumns,
   onRowClick,
@@ -44,7 +43,7 @@ export default function ToolListTab({
     if (!q) return items;
     return items.filter((it) =>
       columns.some((col) => {
-        const v = it[col.key];
+        const v = (it as any)[col.key];
         if (v == null) return false;
         return String(v).toLowerCase().includes(q);
       })
@@ -88,12 +87,17 @@ export default function ToolListTab({
               filtered.map((item) => (
                 <tr
                   key={item.id}
-                  style={styles.row}
+                  style={{
+                    ...styles.row,
+                    backgroundColor: item.status === 'available' ? 'transparent' : 
+                                   item.status === 'checked_out' ? '#fef3c7' :
+                                   item.status === 'maintenance' ? '#fecaca' : 'transparent'
+                  }}
                   onClick={() => onRowClick?.(item)}
                 >
                   {columns.map((col) => (
                     <td key={col.key} style={styles.td}>
-                      {String(item[col.key] ?? "")}
+                      {String((item as any)[col.key] ?? "")}
                     </td>
                   ))}
                 </tr>
@@ -102,6 +106,117 @@ export default function ToolListTab({
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+// Main page component that fetches and displays tools from the backend
+export default function ToolListTab() {
+  const [tools, setTools] = useState<ToolItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchTools = async () => {
+      setLoading(true);
+      setError(null);
+      
+      const response = await apiService.getTools();
+      
+      if (response.error) {
+        setError(response.error);
+      } else if (response.data) {
+        setTools(response.data);
+      }
+      
+      setLoading(false);
+    };
+
+    fetchTools();
+  }, []);
+
+  const handleRowClick = (item: ToolItem) => {
+    console.log('Tool clicked:', item);
+    // TODO: Navigate to tool details or perform action
+  };
+
+  const handleRefresh = async () => {
+    const response = await apiService.getTools();
+    if (response.error) {
+      setError(response.error);
+    } else if (response.data) {
+      setTools(response.data);
+      setError(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto' }}>
+        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: 'bold' }}>Tool Inventory</h1>
+        <div style={{ textAlign: 'center', padding: 40, color: '#6b7280' }}>
+          Loading tools...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto' }}>
+        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: 'bold' }}>Tool Inventory</h1>
+        <div style={{ 
+          padding: 20, 
+          backgroundColor: '#fef2f2', 
+          border: '1px solid #fecaca', 
+          borderRadius: 8, 
+          color: '#dc2626',
+          marginBottom: 20
+        }}>
+          <strong>Error loading tools:</strong> {error}
+          <button 
+            onClick={handleRefresh}
+            style={{
+              marginLeft: 10,
+              padding: '4px 8px',
+              backgroundColor: '#dc2626',
+              color: 'white',
+              border: 'none',
+              borderRadius: 4,
+              cursor: 'pointer'
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto', backgroundColor: 'white', minHeight: '100vh' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 'bold', margin: 0 }}>Tool Inventory</h1>
+        <button 
+          onClick={handleRefresh}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#3b82f6',
+            color: 'white',
+            border: 'none',
+            borderRadius: 6,
+            cursor: 'pointer',
+            fontSize: 14
+          }}
+        >
+          Refresh
+        </button>
+      </div>
+      <ToolListComponent 
+        items={tools}
+        onRowClick={handleRowClick}
+        emptyMessage="No tools found in inventory."
+      />
     </div>
   );
 }
