@@ -3,41 +3,31 @@ from database import db
 
 class User(db.Model):
     __tablename__ = 'users'
-    
-    id = db.Column(db.Integer, primary_key=True)
-    edipi = db.Column(db.String(10), unique=True, nullable=False, index=True)  # 10-digit EDIPI
-    first_name = db.Column(db.String(50), nullable=False)
-    last_name = db.Column(db.String(50), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=True)
-    role = db.Column(db.String(20), nullable=False, default='user')  # user, admin, supervisor
-    location_code = db.Column(db.String(4), nullable=True)  # 4-digit location code
-    is_active = db.Column(db.Boolean, default=True)
+
+    # TC-Next schema
+    user_id = db.Column(db.String(50), primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    role = db.Column(db.Enum('Custodian', 'Maintainer', 'Supervisor', name='user_role'), nullable=False)
+    email = db.Column(db.String(100), nullable=True)
+    phone = db.Column(db.String(20), nullable=True)
+
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
+
     # Relationships
-    transactions = db.relationship('Transaction', backref='user', lazy=True)
-    notifications = db.relationship('Notification', backref='user', lazy=True)
-    kits_created = db.relationship('Kit', backref='created_by_user', lazy=True)
-    
+    transactions = db.relationship('Transaction', backref='user', lazy=True, cascade='all, delete-orphan')
+    notifications = db.relationship('Notification', backref='user', lazy=True, cascade='all, delete-orphan')
+
     def __repr__(self):
-        return f'<User {self.edipi}: {self.first_name} {self.last_name}>'
-    
-    @property
-    def full_name(self):
-        return f"{self.first_name} {self.last_name}"
-    
+        return f'<User {self.user_id}: {self.name}>'
+
     def to_dict(self):
         return {
-            'id': self.id,
-            'edipi': self.edipi,
-            'first_name': self.first_name,
-            'last_name': self.last_name,
-            'full_name': self.full_name,
-            'email': self.email,
+            'user_id': self.user_id,
+            'name': self.name,
             'role': self.role,
-            'location_code': self.location_code,
-            'is_active': self.is_active,
+            'email': self.email,
+            'phone': self.phone,
             'created_at': self.created_at.isoformat() if self.created_at else None,
-            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None,
         }

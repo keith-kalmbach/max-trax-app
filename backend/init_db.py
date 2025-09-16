@@ -33,8 +33,7 @@ def init_database():
             inspector = db.inspect(db.engine)
             tables = inspector.get_table_names()
             
-            expected_tables = ['users', 'tools', 'calibrations', 'transactions', 
-                             'workorders', 'kits', 'kit_tools', 'notifications']
+            expected_tables = ['users', 'tools', 'calibrations', 'transactions', 'workorders', 'kits', 'notifications']
             
             print(f"Created tables: {tables}")
             
@@ -59,8 +58,7 @@ def verify_schema():
             inspector = db.inspect(db.engine)
             
             # Check each table's columns
-            for table_name in ['users', 'tools', 'calibrations', 'transactions', 
-                             'workorders', 'kits', 'kit_tools', 'notifications']:
+            for table_name in ['users', 'tools', 'calibrations', 'transactions', 'workorders', 'kits', 'notifications']:
                 columns = inspector.get_columns(table_name)
                 print(f"  {table_name}: {len(columns)} columns")
                 

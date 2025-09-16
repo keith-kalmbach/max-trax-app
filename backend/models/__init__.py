@@ -3,7 +3,7 @@ from .users import User
 from .calibration import Calibration
 from .transactions import Transaction
 from .workorders import WorkOrder
-from .kits import Kit, KitTool
+from .kits import Kit
 from .notifications import Notification
 
 __all__ = [
@@ -13,6 +13,5 @@ __all__ = [
     'Transaction',
     'WorkOrder',
     'Kit',
-    'KitTool',
     'Notification'
 ]

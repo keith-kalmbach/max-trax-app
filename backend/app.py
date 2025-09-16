@@ -22,7 +22,7 @@ init_db(app)
 migrate = Migrate(app, db)
 
 # Import models to register them with SQLAlchemy
-from models import Tool, User, Calibration, Transaction, WorkOrder, Kit, KitTool, Notification
+from models import Tool, User, Calibration, Transaction, WorkOrder, Kit, Notification
 
 # Import routes
 from routes import tools_bp, users_bp, calibration_bp, transactions_bp, workorders_bp, kits_bp, notifications_bp
