@@ -1,0 +1,6 @@
+new terminal
+cd into backend
+will need a venv (I think)
+run flask
+
+docker compose up -d
