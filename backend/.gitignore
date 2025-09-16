@@ -91,6 +91,12 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
+# Test files
+test_*.py
+*_test.py
+simple_test.py
+check_db.py
+
 # Environments
 .env
 .venv

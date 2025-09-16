@@ -7,110 +7,184 @@ A Flask-based REST API for tool inventory management, calibration tracking, and 
 - **Tool Management**: CRUD operations for tools with 9-digit identifiers (4-digit location + 5-digit tool ID)
 - **User Management**: User accounts with 10-digit EDIPI identifiers
 - **Calibration Tracking**: PMEL 00-20-14 compliant calibration management
-- **Check-in/Check-out**: Tool transaction tracking with overdue monitoring
-- **Kit Builder**: Create and manage tool kits for work orders
-- **QR Code Generation**: Generate QR codes and printable labels for tools
-- **CSV Import**: Import tool inventory and PMEL calibration data
-- **Notifications**: System notifications for kit readiness, overdue tools, etc.
 
-## Database Schema
+### Setup Instructions
 
-The system uses a 7-table PostgreSQL database:
-
-1. **Tools** - Core tool inventory with location codes and calibration requirements
-2. **Users** - System users with EDIPI identifiers and roles
-3. **Calibrations** - PMEL calibration records with expiration tracking
-4. **Transactions** - Check-in/out history and current tool assignments
-5. **WorkOrders** - Scheduled maintenance and inspection jobs
-6. **Kits** - Tool groupings for specific work orders
-7. **Notifications** - System alerts and user notifications
-
-## API Endpoints
-
-### Tools
-- `GET /api/tools` - List all tools with filtering options
-- `POST /api/tools` - Create a new tool
-- `GET /api/tools/{tool_id}` - Get specific tool details
-- `PUT /api/tools/{tool_id}` - Update tool information
-- `DELETE /api/tools/{tool_id}` - Delete a tool
-- `GET /api/tools/{tool_id}/qr` - Generate QR code for tool
-- `GET /api/tools/available` - Get tools available for checkout
-- `GET /api/tools/expired-calibration` - Get tools with expired calibration
-
-### Users
-- `GET /api/users` - List all users
-- `POST /api/users` - Create a new user
-- `GET /api/users/{edipi}` - Get user by EDIPI
-- `PUT /api/users/{edipi}` - Update user information
-
-### Transactions
-- `GET /api/transactions` - List all transactions
-- `POST /api/transactions/checkout` - Check out a tool
-- `POST /api/transactions/checkin` - Check in a tool
-- `GET /api/transactions/overdue` - Get overdue checkouts
-- `GET /api/transactions/active-checkouts` - Get active checkouts
-
-### Calibration
-- `GET /api/calibration` - List calibration records
-- `POST /api/calibration` - Create calibration record
-- `POST /api/calibration/import-pmel` - Import PMEL CSV data
-- `GET /api/calibration/expired` - Get expired calibrations
-- `GET /api/calibration/due-soon` - Get calibrations due soon
-
-### Work Orders
-- `GET /api/workorders` - List work orders
-- `POST /api/workorders` - Create work order
-- `GET /api/workorders/{work_order_number}` - Get specific work order
-- `PUT /api/workorders/{work_order_number}` - Update work order
-
-### Kits
-- `GET /api/kits` - List all kits
-- `POST /api/kits` - Create a new kit
-- `GET /api/kits/{kit_number}` - Get kit with tools
-- `POST /api/kits/{kit_number}/tools` - Add tool to kit
-- `DELETE /api/kits/{kit_number}/tools/{tool_id}` - Remove tool from kit
-- `POST /api/kits/{kit_number}/prepare` - Mark kit as ready
-- `POST /api/kits/{kit_number}/checkout` - Check out kit to user
-
-### Notifications
-- `GET /api/notifications` - List notifications
-- `POST /api/notifications` - Create notification
-- `POST /api/notifications/{id}/read` - Mark as read
-- `POST /api/notifications/{id}/acknowledge` - Mark as acknowledged
-- `POST /api/notifications/kit-ready` - Create kit ready notification
-
-## Installation
-
-1. **Install Dependencies**
+1. **Start PostgreSQL database:**
    ```bash
-   cd backend
+   docker-compose up -d
+   ```
+
+2. **Create virtual environment:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
    pip install -r requirements.txt
    ```
 
-2. **Set up Environment**
+4. **Set up environment variables:**
    ```bash
    cp .env.example .env
-   # Edit .env with your database credentials
+   # Default PostgreSQL settings are pre-configured
    ```
 
-3. **Initialize Database**
+5. **Initialize database with sample data:**
    ```bash
-   python run.py  # Creates tables automatically
+   python init_db.py --seed
    ```
 
-4. **Seed Sample Data** (Optional)
+6. **Start the Flask API server:**
    ```bash
-   python seed_data.py
+   python app.py
    ```
 
-## Configuration
+The API will be available at http://localhost:5000
 
-Environment variables in `.env`:
+### Verify Setup
+```bash
+# Check database is running
+docker ps
 
-- `DATABASE_URL` - PostgreSQL connection string
-- `FLASK_ENV` - Environment (development/production)
-- `FLASK_DEBUG` - Enable debug mode
-- `SECRET_KEY` - Flask secret key
+# Test API health
+curl http://localhost:5000/api/health
+
+# List sample tools
+curl http://localhost:5000/api/tools
+```
+
+## 🗄️ Database
+
+### PostgreSQL Container
+- **Image**: postgres:17.4
+- **Port**: 5432
+- **Database**: postgres
+- **User/Password**: postgres/postgres
+- **Container name**: db
+
+### Sample Data
+The database includes:
+- 3 sample users (John Smith, Sarah Johnson, Mike Davis)
+- 3 sample tools (Digital Multimeter, Torque Wrench, Oscilloscope)
+- Proper 9-digit tool IDs and 10-digit EDIPIs
+
+### Database Commands
+```bash
+# Connect to database
+docker exec -it db psql -U postgres -d postgres
+
+# Check table contents
+docker exec -it db psql -U postgres -d postgres -c "SELECT * FROM tools;"
+
+# Stop database
+docker-compose down
+```
+
+## 📡 API Endpoints
+
+### Core Resources
+- `GET /api/tools` - List all tools with filtering
+- `GET /api/users` - List all users
+- `GET /api/calibration` - Calibration records
+- `GET /api/transactions` - Transaction history
+- `GET /api/workorders` - Work orders
+- `GET /api/kits` - Tool kits
+- `GET /api/notifications` - System notifications
+
+### Tool Management
+- `POST /api/tools` - Create new tool
+- `GET /api/tools/{tool_id}` - Get tool details
+- `PUT /api/tools/{tool_id}` - Update tool
+- `GET /api/tools/{tool_id}/qr` - Generate QR code
+- `GET /api/tools/available` - Available tools for checkout
+
+### Transactions
+- `POST /api/transactions/checkout` - Check out tool to user
+- `POST /api/transactions/checkin` - Check in tool from user
+- `GET /api/transactions/overdue` - Overdue checkouts
+- `GET /api/transactions/active-checkouts` - Current active checkouts
+
+### Calibration & PMEL
+- `POST /api/calibration/import-pmel` - Import PMEL CSV data
+- `GET /api/calibration/expired` - Expired calibrations
+- `GET /api/calibration/due-soon` - Calibrations due within 30 days
+
+## 🏗️ Architecture
+
+### File Structure
+```
+backend/
+├── models/              # SQLAlchemy database models (7 tables)
+├── routes/              # Flask route blueprints
+├── utils/               # QR generation, CSV import utilities
+├── app.py               # Main Flask application
+├── init_db.py           # Database initialization script
+├── seed_data.py         # Sample data generator
+├── docker-compose.yml   # PostgreSQL container config
+└── requirements.txt     # Python dependencies
+```
+
+### Database Schema (7 Tables)
+1. **tools** - Core inventory with 9-digit IDs
+2. **users** - EDIPI-based user accounts (10-digit)
+3. **calibrations** - PMEL certification records
+4. **transactions** - Check-in/out history
+5. **workorders** - Scheduled maintenance jobs
+6. **kits** - Tool groupings for work orders
+7. **notifications** - System alerts
+
+## 🔧 Development
+
+### Environment Variables
+```env
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
+FLASK_ENV=development
+FLASK_DEBUG=True
+SECRET_KEY=your-secret-key-here
+```
+
+### Testing API
+```bash
+# Health check
+curl http://localhost:5000/api/health
+
+# Create user
+curl -X POST http://localhost:5000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"edipi":"1234567890","first_name":"John","last_name":"Doe"}'
+
+# Check out tool
+curl -X POST http://localhost:5000/api/transactions/checkout \
+  -H "Content-Type: application/json" \
+  -d '{"tool_id":"123456789","user_edipi":"1234567890","purpose":"Maintenance"}'
+```
+
+## 🚀 Production Deployment
+
+### Using Gunicorn
+```bash
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:5000 app:app
+```
+
+### Production Environment
+```env
+FLASK_ENV=production
+FLASK_DEBUG=False
+DATABASE_URL=postgresql://user:pass@prod-db:5432/tcmax
+SECRET_KEY=secure-production-key
+```
+
+## 🔐 Security Features
+
+- EDIPI-based military authentication
+- Role-based access control (admin/supervisor/user)
+- Input validation and sanitization
+- SQL injection protection via SQLAlchemy ORM
+- PMEL 00-20-14 compliance tracking
 
 ## Tool ID Format
 

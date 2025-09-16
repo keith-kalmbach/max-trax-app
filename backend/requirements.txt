@@ -6,3 +6,4 @@ qrcode==7.4.2
 Pillow
 reportlab==4.0.4
 flask-migrate==4.0.5
+psycopg[binary]>=3.2.0

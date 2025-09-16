@@ -62,39 +62,51 @@ tc-max/
 
 ## 🛠️ Installation & Setup
 
-### Backend (Flask API)
+### Prerequisites
+- Python 3.11+ 
+- Docker and Docker Compose
+- Node.js 18+ (for frontend)
+
+### Backend Setup (Flask API + PostgreSQL)
 
 1. **Navigate to backend directory:**
    ```bash
    cd backend
    ```
 
-2. **Create virtual environment:**
+2. **Start PostgreSQL database:**
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Create virtual environment:**
    ```bash
    python3 -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
-3. **Install dependencies:**
+4. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Set up environment variables:**
+5. **Set up environment variables:**
    ```bash
    cp .env.example .env
-   # Edit .env with your database settings
+   # Default PostgreSQL settings are pre-configured
    ```
 
-5. **Run the development server:**
+6. **Initialize database with sample data:**
    ```bash
-   python run.py
+   python init_db.py --seed
    ```
 
-6. **Seed sample data (optional):**
+7. **Start the Flask API server:**
    ```bash
-   python seed_data.py
+   python app.py
    ```
+
+The API will be available at http://localhost:5000
 
 ### Frontend (React Native/Expo)
 
@@ -181,16 +193,40 @@ tool_id,calibration_date,expiration_date,certificate_number,facility
 100100001,2024-01-15,2025-01-15,CERT-100100001-20240115,PMEL Lab 1
 ```
 
+## 🚀 Quick Start
+
+### Database Status Check
+```bash
+# Verify PostgreSQL is running
+docker ps
+
+# Check database contents
+docker exec -it db psql -U postgres -d postgres -c "SELECT COUNT(*) FROM tools;"
+```
+
+### API Testing
+```bash
+# Health check
+curl http://localhost:5000/api/health
+
+# List tools
+curl http://localhost:5000/api/tools
+
+# List users
+curl http://localhost:5000/api/users
+```
+
 ## 🚀 Deployment
 
 ### Development
-- Backend: `python run.py` (http://localhost:5000)
+- Database: `docker-compose up -d` (PostgreSQL on port 5432)
+- Backend: `python app.py` (http://localhost:5000)
 - Frontend: `npm start` (http://localhost:8081)
 
 ### Production
 - Backend: Use production WSGI server (Gunicorn, uWSGI)
 - Frontend: Build PWA with `npm run build`
-- Database: PostgreSQL recommended for production
+- Database: PostgreSQL with persistent volumes
 
 ## 🧪 Testing
 
