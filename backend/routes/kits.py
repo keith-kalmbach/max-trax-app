@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from models.kits import Kit, KitTool, db
+from database import db
+from models.kits import Kit, KitTool
 from models.tools import Tool
 from models.users import User
 from models.workorders import WorkOrder

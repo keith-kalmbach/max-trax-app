@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from models.users import User, db
+from database import db
+from models.users import User
 
 users_bp = Blueprint('users', __name__)
 

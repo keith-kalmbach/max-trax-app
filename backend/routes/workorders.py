@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from models.workorders import WorkOrder, db
+from database import db
+from models.workorders import WorkOrder
 from models.users import User
 from datetime import datetime
 

@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from models.notifications import Notification, db
+from database import db
+from models.notifications import Notification
 from models.users import User
 from datetime import datetime
 

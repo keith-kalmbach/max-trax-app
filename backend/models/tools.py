@@ -1,7 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-
-db = SQLAlchemy()
+from database import db
 
 class Tool(db.Model):
     __tablename__ = 'tools'
@@ -56,7 +54,8 @@ class Tool(db.Model):
     @property
     def current_calibration(self):
         """Get the most recent calibration record"""
-        return self.calibrations.filter_by(is_current=True).first()
+        from models.calibration import Calibration
+        return Calibration.query.filter_by(tool_id=self.id, is_current=True).first()
     
     @property
     def is_calibration_expired(self):

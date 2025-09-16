@@ -6,8 +6,10 @@ Creates all tables based on SQLAlchemy models and optionally seeds sample data
 
 import os
 import sys
-from app import app, db
-from models import Tool, User, Calibration, Transaction, WorkOrder, Kit, KitTool, Notification
+from app import app
+from database import db
+# Import all models to ensure they're registered with SQLAlchemy
+import models
 
 def init_database():
     """Initialize the database with all tables"""

@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from models.transactions import Transaction, db
+from database import db
+from models.transactions import Transaction
 from models.tools import Tool
 from models.users import User
 from datetime import datetime, timedelta

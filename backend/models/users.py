@@ -1,8 +1,5 @@
 from datetime import datetime
-from flask_sqlalchemy import SQLAlchemy
-
-# Import db from app to avoid circular imports
-db = SQLAlchemy()
+from database import db
 
 class User(db.Model):
     __tablename__ = 'users'

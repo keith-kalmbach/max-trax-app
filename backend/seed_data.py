@@ -4,9 +4,10 @@ Seed data script for TC-Max database
 Creates sample tools, users, calibrations, and work orders for testing
 """
 
-from app import app, db
+from app import app
+from database import db
 from models import Tool, User, Calibration, Transaction, WorkOrder, Kit, KitTool, Notification
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, UTC
 import random
 
 def create_sample_users():
@@ -188,12 +189,12 @@ def create_sample_calibrations():
     
     for tool in tools_requiring_cal:
         # Create current calibration
-        cal_date = datetime.utcnow() - timedelta(days=random.randint(30, 300))
+        cal_date = datetime.now(UTC) - timedelta(days=random.randint(30, 300))
         exp_date = cal_date + timedelta(days=tool.calibration_interval_days)
         
         # Some tools might have expired calibration
         if random.random() < 0.3:  # 30% chance of expired calibration
-            exp_date = datetime.utcnow() - timedelta(days=random.randint(1, 60))
+            exp_date = datetime.now(UTC) - timedelta(days=random.randint(1, 60))
         
         calibration = Calibration(
             tool_id=tool.id,
@@ -203,7 +204,7 @@ def create_sample_calibrations():
             calibration_facility='PMEL Lab 1',
             certificate_number=f'CERT-{tool.tool_id}-{cal_date.strftime("%Y%m%d")}',
             calibration_standard='PMEL 00-20-14',
-            status='expired' if exp_date < datetime.utcnow() else 'valid',
+            status='expired' if exp_date < datetime.now(UTC) else 'valid',
             compliance_status='compliant',
             is_current=True,
             accuracy='±0.1%',
@@ -221,7 +222,7 @@ def create_sample_workorders():
             'work_order_number': 'WO-2024-001',
             'title': 'Generator Maintenance',
             'description': 'Quarterly maintenance on backup generator',
-            'scheduled_date': datetime.utcnow() + timedelta(days=7),
+            'scheduled_date': datetime.now(UTC) + timedelta(days=7),
             'estimated_duration_hours': 4,
             'assigned_to_edipi': '3456789012',
             'supervisor_edipi': '2345678901',
@@ -234,7 +235,7 @@ def create_sample_workorders():
             'work_order_number': 'WO-2024-002',
             'title': 'Electrical Panel Inspection',
             'description': 'Annual inspection of main electrical panel',
-            'scheduled_date': datetime.utcnow() + timedelta(days=14),
+            'scheduled_date': datetime.now(UTC) + timedelta(days=14),
             'estimated_duration_hours': 2,
             'assigned_to_edipi': '4567890123',
             'supervisor_edipi': '2345678901',
@@ -247,7 +248,7 @@ def create_sample_workorders():
             'work_order_number': 'WO-2024-003',
             'title': 'Hydraulic System Check',
             'description': 'Pressure test and fluid analysis',
-            'scheduled_date': datetime.utcnow() + timedelta(days=3),
+            'scheduled_date': datetime.now(UTC) + timedelta(days=3),
             'estimated_duration_hours': 6,
             'assigned_to_edipi': '5678901234',
             'supervisor_edipi': '2345678901',
@@ -310,8 +311,8 @@ def create_sample_transactions():
             tool_id=tools[0].id,
             user_id=users[0].id,
             transaction_type='check_out',
-            checkout_date=datetime.utcnow() - timedelta(days=2),
-            expected_return_date=datetime.utcnow() + timedelta(days=5),
+            checkout_date=datetime.now(UTC) - timedelta(days=2),
+            expected_return_date=datetime.now(UTC) + timedelta(days=5),
             checkout_location='Building A',
             purpose='Routine maintenance',
             condition_at_checkout='good',
@@ -331,12 +332,11 @@ def main():
     with app.app_context():
         print("Starting database seeding...")
         
-        # Create all tables
+        # Clear existing data and recreate tables
+        print("Clearing existing data...")
+        db.drop_all()
         db.create_all()
-        
-        # Clear existing data (optional - comment out if you want to keep existing data)
-        # db.drop_all()
-        # db.create_all()
+        print("Database tables recreated")
         
         # Create sample data
         create_sample_users()

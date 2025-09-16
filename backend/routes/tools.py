@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
-from flask_sqlalchemy import SQLAlchemy
-from models.tools import Tool, db
+from database import db
+from models.tools import Tool
 from models.calibration import Calibration
 from utils.qr_generator import generate_tool_qr
 import qrcode
@@ -200,8 +200,9 @@ def search_tools():
             return jsonify({'error': 'Search query required'}), 400
         
         # Search in multiple fields
+        from sqlalchemy import or_
         tools = Tool.query.filter(
-            db.or_(
+            or_(
                 Tool.tool_id.ilike(f'%{query_param}%'),
                 Tool.name.ilike(f'%{query_param}%'),
                 Tool.description.ilike(f'%{query_param}%'),

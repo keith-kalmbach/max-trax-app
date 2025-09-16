@@ -1,7 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-
-db = SQLAlchemy()
+from database import db
 
 class Kit(db.Model):
     __tablename__ = 'kits'
@@ -16,7 +14,7 @@ class Kit(db.Model):
     kit_type = db.Column(db.String(30), nullable=False, default='work_order')  # work_order, maintenance, inspection, custom
     
     # Assignment and scheduling
-    work_order_id = db.Column(db.Integer, db.ForeignKey('workorders.id'), nullable=True)
+    work_order_id = db.Column(db.Integer, db.ForeignKey('workorders.id', name='fk_kit_workorder'), nullable=True)
     assigned_to_edipi = db.Column(db.String(10), nullable=True)
     created_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     

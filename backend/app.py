@@ -1,9 +1,9 @@
 from flask import Flask, request, jsonify
-from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_migrate import Migrate
 import os
 from dotenv import load_dotenv
+from database import db, init_db
 
 # Load environment variables
 load_dotenv()
@@ -18,7 +18,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key')
 
 # Initialize extensions
-db = SQLAlchemy(app)
+init_db(app)
 migrate = Migrate(app, db)
 
 # Import models to register them with SQLAlchemy

@@ -1,7 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime, timedelta
-
-db = SQLAlchemy()
+from datetime import datetime
+from database import db
 
 class Calibration(db.Model):
     __tablename__ = 'calibrations'

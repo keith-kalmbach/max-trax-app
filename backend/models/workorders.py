@@ -1,7 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-
-db = SQLAlchemy()
+from database import db
 
 class WorkOrder(db.Model):
     __tablename__ = 'workorders'
@@ -29,7 +27,7 @@ class WorkOrder(db.Model):
     # Kit requirements
     requires_kit = db.Column(db.Boolean, default=False)
     kit_prepared = db.Column(db.Boolean, default=False)
-    kit_id = db.Column(db.Integer, db.ForeignKey('kits.id'), nullable=True)
+    kit_id = db.Column(db.Integer, db.ForeignKey('kits.id', name='fk_workorder_kit'), nullable=True)
     
     # Administrative
     created_by_edipi = db.Column(db.String(10), nullable=True)
@@ -39,7 +37,7 @@ class WorkOrder(db.Model):
     
     # Relationships
     transactions = db.relationship('Transaction', backref='work_order', lazy=True)
-    kit = db.relationship('Kit', backref='work_order', uselist=False)
+    # Kit relationship handled by Kit model to avoid circular reference
     
     def __repr__(self):
         return f'<WorkOrder {self.work_order_number}: {self.title}>'
