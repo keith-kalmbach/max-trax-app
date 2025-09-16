@@ -1,93 +1,277 @@
-# TC-Max
+# TC-Max - Tool Control & Management System
 
+A comprehensive Progressive Web App (PWA) for military tool inventory management, calibration tracking, and work order coordination. Built with Flask backend and React Native/Expo frontend for mobile-first deployment.
 
+## 🎯 Mission
 
-## Getting started
+Deliver a mobile-friendly prototype for:
+- Tool check-in/checkout with QR code scanning
+- PMEL 00-20-14 calibration compliance tracking
+- "Pre-kit & notify" workflow for scheduled maintenance jobs
+- Future integration with HyperKit and TCMax systems
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 🚀 Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Core Functionality
+- **Tool Inventory Management**: CRUD operations with 9-digit tool IDs (4-digit location + 5-digit tool number)
+- **User Management**: 10-digit EDIPI-based authentication and role management
+- **QR Code Integration**: Generate and scan QR codes for tools and kits
+- **Mobile PWA**: Responsive design optimized for mobile devices and tablets
 
-## Add your files
+### Calibration & Compliance
+- **PMEL 00-20-14 Compliance**: Track calibration dates, expiration, and certification
+- **CSV Import**: Bulk import PMEL calibration data and tool inventories
+- **Expired Tool Blocking**: Prevent checkout of tools with expired calibration
+- **Quality Control Status**: Track tool serviceability and condition
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### Work Order Management
+- **Kit Builder**: Create tool kits for specific work orders
+- **Notification System**: Alert users when kits are ready for pickup
+- **Transaction Tracking**: Complete audit trail of tool movements
+- **Overdue Monitoring**: Track and alert on overdue tool returns
+
+## 🏗️ Architecture
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/steel.markert/tc-max.git
-git branch -M main
-git push -uf origin main
+tc-max/
+├── backend/                 # Flask REST API
+│   ├── models/             # SQLAlchemy database models
+│   ├── routes/             # API endpoints
+│   ├── utils/              # QR generation, CSV import utilities
+│   ├── app.py              # Main Flask application
+│   ├── run.py              # Development server
+│   └── seed_data.py        # Sample data generator
+├── MaxTrax/                # React Native/Expo PWA frontend
+│   ├── app/                # App screens and navigation
+│   ├── components/         # Reusable UI components
+│   ├── assets/             # Images and static files
+│   └── package.json        # Frontend dependencies
+└── README.md               # This file
 ```
 
-## Integrate with your tools
+## 📊 Database Schema
 
-- [ ] [Set up project integrations](https://gitlab.com/steel.markert/tc-max/-/settings/integrations)
+**7-Table Structure:**
+1. **Tools** - Core inventory with location codes and calibration requirements
+2. **Users** - EDIPI-based user accounts with roles and permissions
+3. **Calibrations** - PMEL certification records with expiration tracking
+4. **Transactions** - Check-in/out history and current assignments
+5. **WorkOrders** - Scheduled maintenance and inspection jobs
+6. **Kits** - Tool groupings for specific work orders
+7. **Notifications** - System alerts and user communications
 
-## Collaborate with your team
+## 🛠️ Installation & Setup
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Prerequisites
+- Python 3.11+ 
+- Docker and Docker Compose
+- Node.js 18+ (for frontend)
 
-## Test and Deploy
+### Backend Setup (Flask API + PostgreSQL)
 
-Use the built-in continuous integration in GitLab.
+1. **Navigate to backend directory:**
+   ```bash
+   cd backend
+   ```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2. **Start PostgreSQL database:**
+   ```bash
+   docker-compose up -d
+   ```
 
-***
+3. **Create virtual environment:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
 
-# Editing this README
+4. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+5. **Set up environment variables:**
+   ```bash
+   cp .env.example .env
+   # Default PostgreSQL settings are pre-configured
+   ```
 
-## Suggestions for a good README
+6. **Initialize database with sample data:**
+   ```bash
+   python init_db.py --seed
+   ```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+7. **Start the Flask API server:**
+   ```bash
+   python app.py
+   ```
 
-## Name
-Choose a self-explaining name for your project.
+The API will be available at http://localhost:5000
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Frontend (React Native/Expo)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+1. **Navigate to frontend directory:**
+   ```bash
+   cd MaxTrax
+   ```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+3. **Start the development server:**
+   ```bash
+   npm start
+   ```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+4. **Access the app:**
+   - Web: Open http://localhost:8081 in your browser
+   - Mobile: Use Expo Go app to scan the QR code
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 🔧 API Endpoints
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Tools
+- `GET /api/tools` - List all tools with filtering
+- `POST /api/tools` - Create new tool
+- `GET /api/tools/{tool_id}` - Get tool details
+- `GET /api/tools/{tool_id}/qr` - Generate QR code
+- `GET /api/tools/available` - Available tools for checkout
+- `GET /api/tools/expired-calibration` - Tools with expired calibration
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Transactions
+- `POST /api/transactions/checkout` - Check out tool to user
+- `POST /api/transactions/checkin` - Check in tool from user
+- `GET /api/transactions/overdue` - Overdue checkouts
+- `GET /api/transactions/active-checkouts` - Current active checkouts
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Kits & Work Orders
+- `GET /api/kits` - List all tool kits
+- `POST /api/kits/{kit_number}/prepare` - Mark kit as ready
+- `POST /api/kits/{kit_number}/checkout` - Check out complete kit
+- `GET /api/workorders` - List work orders
+- `GET /api/workorders/ready-to-start` - Work orders ready to begin
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Calibration
+- `POST /api/calibration/import-pmel` - Import PMEL CSV data
+- `GET /api/calibration/expired` - Expired calibrations
+- `GET /api/calibration/due-soon` - Calibrations due within 30 days
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## 📱 Mobile Features
 
-## License
-For open source projects, say how it is licensed.
+- **QR Code Scanning**: Use device camera to scan tool and kit QR codes
+- **Offline Capability**: PWA functionality for limited offline use
+- **Touch-Optimized UI**: Large buttons and swipe gestures for mobile use
+- **Push Notifications**: Alert users about kit readiness and overdue items
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 🔐 Security & Compliance
+
+- **EDIPI Authentication**: Military standard 10-digit user identification
+- **Role-Based Access**: Admin, supervisor, and user permission levels
+- **PMEL 00-20-14 Compliance**: Full calibration tracking and validation
+- **DAFI 21-101 Standards**: Tool control procedures and audit trails
+
+## 📋 Data Formats
+
+### Tool ID Format
+- **9 digits total**: `LLLLNNNNN`
+- **First 4 digits**: Location code (e.g., 1001, 1002)
+- **Last 5 digits**: Unique tool number (e.g., 00001, 00002)
+- **Example**: `100100001` = Location 1001, Tool 00001
+
+### CSV Import Formats
+
+**Tools CSV:**
+```csv
+tool_id,name,category,manufacturer,model,serial_number
+100100001,Digital Multimeter,Electrical,Fluke,87V,FL12345678
+```
+
+**PMEL Calibration CSV:**
+```csv
+tool_id,calibration_date,expiration_date,certificate_number,facility
+100100001,2024-01-15,2025-01-15,CERT-100100001-20240115,PMEL Lab 1
+```
+
+## 🚀 Quick Start
+
+### Database Status Check
+```bash
+# Verify PostgreSQL is running
+docker ps
+
+# Check database contents
+docker exec -it db psql -U postgres -d postgres -c "SELECT COUNT(*) FROM tools;"
+```
+
+### API Testing
+```bash
+# Health check
+curl http://localhost:5000/api/health
+
+# List tools
+curl http://localhost:5000/api/tools
+
+# List users
+curl http://localhost:5000/api/users
+```
+
+## 🚀 Deployment
+
+### Development
+- Database: `docker-compose up -d` (PostgreSQL on port 5432)
+- Backend: `python app.py` (http://localhost:5000)
+- Frontend: `npm start` (http://localhost:8081)
+
+### Production
+- Backend: Use production WSGI server (Gunicorn, uWSGI)
+- Frontend: Build PWA with `npm run build`
+- Database: PostgreSQL with persistent volumes
+
+## 🧪 Testing
+
+### Backend API Testing
+```bash
+# Health check
+curl http://localhost:5000/api/health
+
+# List tools
+curl http://localhost:5000/api/tools
+
+# Create user
+curl -X POST http://localhost:5000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"edipi":"1234567890","first_name":"John","last_name":"Doe"}'
+```
+
+## 📈 Success Criteria
+
+- ✅ Working check-in/out with calibration gate
+- ✅ Kit creation and notification system
+- ✅ QR code generation and scanning capability
+- ✅ PMEL CSV import functionality
+- ✅ Mobile-responsive PWA interface
+- ✅ Documentation for TCMax/HyperKit integration
+
+## 🤝 Integration
+
+### TCMax Compatibility
+- CSV-based data exchange
+- Compatible tool ID formats
+- Audit trail preservation
+
+### HyperKit Integration
+- RESTful API endpoints
+- JSON data formats
+- Webhook support for notifications
+
+## 📝 License
+
+This project is developed for military use and follows applicable security and compliance standards.
+
+## 🆘 Support
+
+For technical support or questions:
+- Check the API documentation at `/api/` endpoints
+- Review the backend README in `/backend/README.md`
+- Examine sample data in `seed_data.py`

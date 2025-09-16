@@ -1,0 +1,154 @@
+# Python Backend
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/*.pyo
+backend/*.pyd
+backend/.Python
+backend/env/
+backend/pip-log.txt
+backend/pip-delete-this-directory.txt
+backend/.tox/
+backend/.coverage
+backend/.pytest_cache/
+backend/htmlcov/
+backend/.cache/
+backend/nosetests.xml
+backend/coverage.xml
+backend/*.cover
+backend/*.log
+backend/.git
+backend/.mypy_cache
+backend/.pytest_cache
+backend/.hypothesis
+
+# Database files
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+backend/tcmax.db
+
+# Environment variables
+backend/.env
+backend/.env.local
+backend/.env.development.local
+backend/.env.test.local
+backend/.env.production.local
+
+# Flask instance folder
+backend/instance/
+
+# React Native / Expo Frontend
+MaxTrax/node_modules/
+MaxTrax/.expo/
+MaxTrax/dist/
+MaxTrax/npm-debug.*
+MaxTrax/yarn-error.log
+MaxTrax/*.tgz
+MaxTrax/my-app*
+MaxTrax/.tmp.driveupload/
+MaxTrax/.DS_Store
+MaxTrax/Thumbs.db
+
+# Expo
+MaxTrax/.expo-shared/
+MaxTrax/web-build/
+MaxTrax/dist/
+
+# React build files
+MaxTrax/build/
+MaxTrax/.env.local
+MaxTrax/.env.development.local
+MaxTrax/.env.test.local
+MaxTrax/.env.production.local
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env
+.env.test
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# next.js build output
+.next
+
+# nuxt.js build output
+.nuxt
+
+# vuepress build output
+.vuepress/dist
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Generated QR codes and PDFs
+backend/generated_qr/
+backend/generated_pdfs/
+backend/temp_files/
