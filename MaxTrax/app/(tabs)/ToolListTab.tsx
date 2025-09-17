@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ToastProvider, useToast } from "../../hooks/ToastProvider";
 import { apiService, Tool } from "../../services/api";
+import ToolBuilder from "../../components/ToolBuilder";
+import ToolDetails from "../../components/ToolDetails";
 
 export type ToolItem = Tool;
 
@@ -131,10 +133,12 @@ export default function ToolListTab() {
   const [tools, setTools] = useState<ToolItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<'list' | 'create' | 'details'>('list');
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    const fetchTools = async () => {
+    const fetchToolsInternal = async () => {
       setLoading(true);
       setError(null);
       
@@ -150,33 +154,76 @@ export default function ToolListTab() {
       setLoading(false);
     };
 
-    fetchTools();
+    fetchToolsInternal();
     return () => {
       mounted = false;
     };
   }, []);
 
-  const handleRefresh = async () => {
+  const fetchTools = async () => {
     setLoading(true);
-      setError(null);
-
+    setError(null);
+    
     const response = await apiService.getTools();
+    
     if (response.error) {
       setError(response.error);
     } else if (response.data) {
       setTools(response.data);
-      setError(null);
     }
-
+    
     setLoading(false);
   };
 
   const handleRowClick = (item: ToolItem) => {
-    console.log("Tool clicked:", item);
-    // TODO: Navigate to tool details or perform action
+    setSelectedToolId(item.tool_id);
+    setView('details');
   };
 
+  const handleCreateTool = () => {
+    setView('create');
+  };
+
+  const handleToolCreated = (tool: Tool) => {
+    setTools(prev => [tool, ...prev]);
+    setView('list');
+  };
+
+  const handleToolUpdated = (tool: Tool) => {
+    setTools(prev => prev.map(t => t.id === tool.id ? tool : t));
+  };
+
+  const handleBackToList = () => {
+    setView('list');
+    setSelectedToolId(null);
+  };
+
+  const handleRefresh = async () => {
+    await fetchTools();
+  };
+
+  // Handle different views
+  if (view === 'create') {
     return (
+      <ToolBuilder
+        onToolCreated={handleToolCreated}
+        onCancel={handleBackToList}
+      />
+    );
+  }
+
+  if (view === 'details' && selectedToolId) {
+    return (
+      <ToolDetails
+        toolId={selectedToolId}
+        onToolUpdated={handleToolUpdated}
+        onClose={handleBackToList}
+      />
+    );
+  }
+
+  // Default list view with toast functionality
+  return (
     <ToastProvider>
       <ToolListWithToastControls
         tools={tools}
@@ -184,6 +231,7 @@ export default function ToolListTab() {
         error={error}
         onRefresh={handleRefresh}
         onRowClick={handleRowClick}
+        onCreateTool={handleCreateTool}
       />
     </ToastProvider>
   );
@@ -196,18 +244,20 @@ function ToolListWithToastControls({
   error,
   onRefresh,
   onRowClick,
+  onCreateTool,
 }: {
   tools: ToolItem[];
   loading: boolean;
   error: string | null;
   onRefresh: () => Promise<void> | void;
   onRowClick?: (item: ToolItem) => void;
+  onCreateTool?: () => void;
 }) {
   const { show } = useToast();
 
   const handleShowSuccess = () => {
     show("Saved successfully", "success");
-};
+  };
 
   const handleShowFailure = () => {
     show("Failed to save", "error", {
@@ -268,10 +318,25 @@ function ToolListWithToastControls({
   }
 
   return (
-    <div style={{ padding: 20, maxWidth: 1200, margin: "0 auto", backgroundColor: "white", minHeight: "100vh" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-        <h1 style={{ fontSize: 24, fontWeight: "bold", margin: 0 }}>Tool Inventory</h1>
-        <div style={{ display: "flex", gap: 8 }}>
+    <div style={{ padding: 20, paddingBottom: 48, maxWidth: 1200, margin: '0 auto', backgroundColor: 'white', minHeight: 'calc(100vh - 48px)', maxHeight: 'calc(100vh - 48px)', overflowY: 'auto', boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 'bold', margin: 0 }}>Tool Inventory</h1>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button 
+            onClick={onCreateTool}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#10b981',
+              color: 'white',
+              border: 'none',
+              borderRadius: 6,
+              cursor: 'pointer',
+              fontSize: 14,
+              fontWeight: 500
+            }}
+          >
+            Add Tool
+          </button>
           <button
             onClick={() => handleShowSuccess()}
             style={{
@@ -300,16 +365,16 @@ function ToolListWithToastControls({
           >
             Show Failure
           </button>
-          <button
+          <button 
             onClick={onRefresh}
             style={{
-              padding: "8px 16px",
-              backgroundColor: "#3b82f6",
-              color: "white",
-              border: "none",
+              padding: '8px 16px',
+              backgroundColor: '#3b82f6',
+              color: 'white',
+              border: 'none',
               borderRadius: 6,
-              cursor: "pointer",
-              fontSize: 14,
+              cursor: 'pointer',
+              fontSize: 14
             }}
           >
             Refresh

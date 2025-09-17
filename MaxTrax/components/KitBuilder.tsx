@@ -446,9 +446,14 @@ const styles: { [key: string]: React.CSSProperties } = {
     maxWidth: 800,
     margin: '0 auto',
     padding: 20,
+    paddingBottom: 48,
     backgroundColor: 'white',
     borderRadius: 8,
     boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+    minHeight: 'calc(100vh - 48px)',
+    maxHeight: 'calc(100vh - 48px)',
+    overflowY: 'auto',
+    boxSizing: 'border-box',
   },
   header: {
     marginBottom: 30,
@@ -713,6 +718,8 @@ const styles: { [key: string]: React.CSSProperties } = {
     justifyContent: 'flex-end',
     gap: 12,
     paddingTop: 20,
+    paddingBottom: 20,
+    marginTop: 20,
     borderTop: '1px solid #e5e7eb',
   },
   cancelButton: {
