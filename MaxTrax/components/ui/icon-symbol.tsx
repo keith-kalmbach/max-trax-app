@@ -18,6 +18,10 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  // Added mappings for wrench (used by Tools tab)
+  'wrench.fill': 'build',
+  // Box/cube icon for Kits tab
+  'cube.box.fill': 'inventory',
 } as IconMapping;
 
 /**

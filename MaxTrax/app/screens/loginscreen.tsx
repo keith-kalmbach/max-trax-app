@@ -10,8 +10,10 @@ import {
     TouchableWithoutFeedback,
     View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function LoginScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -31,6 +33,12 @@ export default function LoginScreen() {
     setEmail('');
     setPassword('');
     Keyboard.dismiss();
+
+    // Navigate to the app's main tabs (home screen)
+    // Navigate to the named home tab
+    console.log('Login pressed — navigating to /home');
+    Alert.alert('Debug', 'Navigating to /home');
+    router.push('/home');
   };
 
   return (
@@ -76,6 +84,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 20,
   },
   title: {
@@ -92,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   input: {
-    width: '100%',
+    width: '35%',
     height: 50,
     backgroundColor: 'white',
     borderRadius: 8,
@@ -104,7 +113,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   button: {
-    width: '100%',
+    width: '35%',
     height: 50,
     backgroundColor: '#007aff', // A classic blue
     borderRadius: 8,
@@ -123,3 +132,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
