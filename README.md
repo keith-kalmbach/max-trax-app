@@ -106,7 +106,7 @@ tc-max/
    python app.py
    ```
 
-The API will be available at http://localhost:5000
+The API will be available at http://localhost:5001
 
 ### Frontend (React Native/Expo)
 
@@ -207,20 +207,20 @@ docker exec -it db psql -U postgres -d postgres -c "SELECT COUNT(*) FROM tools;"
 ### API Testing
 ```bash
 # Health check
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 
 # List tools
-curl http://localhost:5000/api/tools
+curl http://localhost:5001/api/tools
 
 # List users
-curl http://localhost:5000/api/users
+curl http://localhost:5001/api/users
 ```
 
 ## 🚀 Deployment
 
 ### Development
 - Database: `docker-compose up -d` (PostgreSQL on port 5432)
-- Backend: `python app.py` (http://localhost:5000)
+- Backend: `python app.py` (http://localhost:5001)
 - Frontend: `npm start` (http://localhost:8081)
 
 ### Production
@@ -233,13 +233,13 @@ curl http://localhost:5000/api/users
 ### Backend API Testing
 ```bash
 # Health check
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 
 # List tools
-curl http://localhost:5000/api/tools
+curl http://localhost:5001/api/tools
 
 # Create user
-curl -X POST http://localhost:5000/api/users \
+curl -X POST http://localhost:5001/api/users \
   -H "Content-Type: application/json" \
   -d '{"edipi":"1234567890","first_name":"John","last_name":"Doe"}'
 ```
