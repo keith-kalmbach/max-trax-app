@@ -86,12 +86,50 @@ def get_kit(kit_number):
         if not kit:
             return jsonify({'error': 'Kit not found'}), 404
         
-        kit_data = kit.to_dict()
-        kit_data['tools'] = [kt.to_dict() for kt in kit.kit_tools]
-        
-        return jsonify(kit_data)
+        return jsonify(kit.to_dict(include_tools=True))
     
     except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@kits_bp.route('/<string:kit_number>', methods=['PUT'])
+def update_kit(kit_number):
+    """Update a kit's information"""
+    try:
+        kit = Kit.query.filter_by(kit_number=kit_number).first()
+        if not kit:
+            return jsonify({'error': 'Kit not found'}), 404
+        
+        data = request.get_json()
+        if not data:
+            return jsonify({'error': 'No data provided'}), 400
+        
+        # Update allowed fields
+        if 'name' in data:
+            kit.name = data['name']
+        if 'description' in data:
+            kit.description = data['description']
+        if 'kit_type' in data:
+            kit.kit_type = data['kit_type']
+        if 'status' in data:
+            kit.status = data['status']
+        if 'location_code' in data:
+            kit.location_code = data['location_code']
+        if 'storage_location' in data:
+            kit.storage_location = data['storage_location']
+        if 'notes' in data:
+            kit.notes = data['notes']
+        if 'assigned_to_edipi' in data:
+            kit.assigned_to_edipi = data['assigned_to_edipi']
+        
+        # Update timestamp
+        kit.updated_at = datetime.utcnow()
+        
+        db.session.commit()
+        
+        return jsonify(kit.to_dict(include_tools=True))
+    
+    except Exception as e:
+        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 @kits_bp.route('/<string:kit_number>/tools', methods=['POST'])

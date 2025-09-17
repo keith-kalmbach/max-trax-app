@@ -220,17 +220,34 @@ def search_tools():
 
 @tools_bp.route('/available', methods=['GET'])
 def get_available_tools():
-    """Get all tools available for checkout"""
+    """Get all tools that are available for checkout"""
     try:
-        tools = Tool.query.filter(
-            Tool.status == 'available',
-            Tool.quality_control_status.in_(['serviceable', 'limited_use'])
-        ).all()
-        
-        # Filter out tools with expired calibration
-        available_tools = [tool for tool in tools if not tool.is_calibration_expired]
-        
+        available_tools = Tool.query.filter_by(status='available').all()
         return jsonify([tool.to_dict() for tool in available_tools])
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@tools_bp.route('/available-for-kits', methods=['GET'])
+def get_available_tools_for_kits():
+    """Get all tools that are available and not already assigned to any kit"""
+    try:
+        from models.kits import KitTool
+        
+        # Get tools that are available for checkout
+        available_tools = Tool.query.filter_by(status='available').all()
+        
+        # Get all tool IDs that are currently in kits
+        tools_in_kits = db.session.query(KitTool.tool_id).distinct().all()
+        tools_in_kits_ids = {tool_id[0] for tool_id in tools_in_kits}
+        
+        # Filter out tools that are already in kits
+        available_for_kits = [
+            tool for tool in available_tools 
+            if tool.id not in tools_in_kits_ids
+        ]
+        
+        return jsonify([tool.to_dict() for tool in available_for_kits])
     
     except Exception as e:
         return jsonify({'error': str(e)}), 500
