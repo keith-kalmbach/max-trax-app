@@ -97,6 +97,8 @@ class Kit(db.Model):
         result = {
             'id': self.id,
             'kit_number': self.kit_number,
+            # Frontend compatibility aliases
+            'kit_id': self.kit_number,
             'name': self.name,
             'description': self.description,
             'status': self.status,
@@ -104,6 +106,8 @@ class Kit(db.Model):
             'work_order_id': self.work_order_id,
             'assigned_to_edipi': self.assigned_to_edipi,
             'created_by_id': self.created_by_id,
+            # Frontend compatibility alias
+            'created_by': self.created_by_id,
             'prepared_date': self.prepared_date.isoformat() if self.prepared_date else None,
             'checkout_date': self.checkout_date.isoformat() if self.checkout_date else None,
             'expected_return_date': self.expected_return_date.isoformat() if self.expected_return_date else None,
@@ -111,6 +115,8 @@ class Kit(db.Model):
             'storage_location': self.storage_location,
             'notes': self.notes,
             'total_tools': self.total_tools,
+            # Frontend compatibility alias
+            'tool_count': self.total_tools,
             'available_tools_count': self.available_tools_count,
             'is_complete': self.is_complete,
             'is_checked_out': self.is_checked_out,

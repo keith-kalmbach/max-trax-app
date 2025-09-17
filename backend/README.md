@@ -39,7 +39,11 @@ A Flask-based REST API for tool inventory management, calibration tracking, and 
 
 6. **Start the Flask API server:**
    ```bash
-   python app.py
+   # Option A: Flask CLI (uses .flaskenv to bind :5001)
+   flask run
+
+   # Option B: Python entrypoint (defaults to :5001)
+   python run.py
    ```
 
 The API will be available at http://localhost:5001
@@ -64,7 +68,6 @@ curl http://localhost:5001/api/tools
 - **Database**: postgres
 - **User/Password**: postgres/postgres
 - **Container name**: db
-
 ### Sample Data
 The database includes:
 - 3 sample users (John Smith, Sarah Johnson, Mike Davis)

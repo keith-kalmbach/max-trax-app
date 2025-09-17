@@ -167,3 +167,59 @@ def get_unread_notifications(user_edipi):
     
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@notifications_bp.route('/<int:notification_id>', methods=['GET'])
+def get_notification(notification_id):
+    """Get a single notification by ID"""
+    try:
+        notification = Notification.query.get(notification_id)
+        if not notification:
+            return jsonify({'error': 'Notification not found'}), 404
+        return jsonify(notification.to_dict())
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@notifications_bp.route('/<int:notification_id>', methods=['PUT'])
+def update_notification(notification_id):
+    """Update a notification"""
+    try:
+        notification = Notification.query.get(notification_id)
+        if not notification:
+            return jsonify({'error': 'Notification not found'}), 404
+
+        data = request.get_json()
+        updatable_fields = [
+            'title', 'message', 'notification_type', 'priority', 'is_urgent',
+            'is_read', 'is_acknowledged', 'tool_id', 'kit_id', 'work_order_id',
+            'transaction_id', 'send_email', 'created_by_system'
+        ]
+        date_fields = ['scheduled_for', 'expires_at', 'read_at', 'acknowledged_at']
+
+        for field in updatable_fields:
+            if field in data:
+                setattr(notification, field, data[field])
+
+        for field in date_fields:
+            if field in data and data[field]:
+                setattr(notification, field, datetime.fromisoformat(data[field]))
+
+        db.session.commit()
+        return jsonify(notification.to_dict())
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@notifications_bp.route('/<int:notification_id>', methods=['DELETE'])
+def delete_notification(notification_id):
+    """Delete a notification"""
+    try:
+        notification = Notification.query.get(notification_id)
+        if not notification:
+            return jsonify({'error': 'Notification not found'}), 404
+
+        db.session.delete(notification)
+        db.session.commit()
+        return jsonify({'message': 'Notification deleted successfully'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
