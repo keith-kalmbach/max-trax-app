@@ -5,10 +5,12 @@ class Transaction(db.Model):
     __tablename__ = 'transactions'
     
     id = db.Column(db.Integer, primary_key=True)
-    tool_id = db.Column(db.Integer, db.ForeignKey('tools.id'), nullable=False)
+    tool_id = db.Column(db.Integer, db.ForeignKey('tools.id'), nullable=True)  # Nullable for kit transactions
+    kit_id = db.Column(db.Integer, db.ForeignKey('kits.id'), nullable=True)   # For kit transactions
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     
     # Transaction details
+    transaction_entity_type = db.Column(db.String(10), nullable=False, default='tool')  # 'tool' or 'kit'
     transaction_type = db.Column(db.String(20), nullable=False)  # check_out, check_in, maintenance, transfer
     transaction_date = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     
@@ -37,7 +39,10 @@ class Transaction(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     def __repr__(self):
-        return f'<Transaction {self.id}: {self.transaction_type} - Tool {self.tool_id}>'
+        if self.transaction_entity_type == 'kit':
+            return f'<Transaction {self.id}: {self.transaction_type} - Kit {self.kit_id}>'
+        else:
+            return f'<Transaction {self.id}: {self.transaction_type} - Tool {self.tool_id}>'
     
     @property
     def is_overdue(self):
@@ -75,7 +80,9 @@ class Transaction(db.Model):
         return {
             'id': self.id,
             'tool_id': self.tool_id,
+            'kit_id': self.kit_id,
             'user_id': self.user_id,
+            'transaction_entity_type': self.transaction_entity_type,
             'transaction_type': self.transaction_type,
             'transaction_date': self.transaction_date.isoformat() if self.transaction_date else None,
             'checkout_date': self.checkout_date.isoformat() if self.checkout_date else None,

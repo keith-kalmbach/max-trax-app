@@ -278,7 +278,6 @@ def create_sample_kits():
             status='draft',
             kit_type='work_order',
             work_order_id=workorder.id,
-            assigned_to_edipi=workorder.assigned_to_edipi,
             created_by_id=users[1].id,  # Sarah Johnson (supervisor)
             location_code=workorder.location_code
         )
@@ -310,6 +309,7 @@ def create_sample_transactions():
         transaction = Transaction(
             tool_id=tools[0].id,
             user_id=users[0].id,
+            transaction_entity_type='tool',
             transaction_type='check_out',
             checkout_date=datetime.now(UTC) - timedelta(days=2),
             expected_return_date=datetime.now(UTC) + timedelta(days=5),
@@ -326,6 +326,42 @@ def create_sample_transactions():
         db.session.add(transaction)
         
         print("Created sample checkout transaction")
+
+def create_sample_kit_transactions():
+    """Create sample kit transactions"""
+    kits = Kit.query.filter_by(status='draft').limit(1).all()
+    users = User.query.filter(User.role == 'user').all()
+    
+    if kits and users:
+        # First, prepare the kit
+        kit = kits[0]
+        kit.status = 'ready'
+        kit.prepared_date = datetime.now(UTC) - timedelta(days=1)
+        
+        # Create a kit checkout transaction
+        kit_transaction = Transaction(
+            kit_id=kit.id,
+            user_id=users[1].id,  # Different user than tool transaction
+            transaction_entity_type='kit',
+            transaction_type='check_out',
+            checkout_date=datetime.now(UTC) - timedelta(days=1),
+            expected_return_date=datetime.now(UTC) + timedelta(days=7),
+            checkout_location='Workshop B',
+            purpose=f'Work Order: {kit.name}',
+            status='active',
+            authorized_by_edipi='2345678901'
+        )
+        
+        # Update kit status
+        kit.status = 'checked_out'
+        
+        # Update all tools in kit to checked_out status
+        for kit_tool in kit.kit_tools:
+            kit_tool.tool.status = 'checked_out'
+        
+        db.session.add(kit_transaction)
+        
+        print("Created sample kit checkout transaction")
 
 def main():
     """Main function to seed the database"""
@@ -355,6 +391,9 @@ def main():
         db.session.commit()
         
         create_sample_transactions()
+        db.session.commit()
+        
+        create_sample_kit_transactions()
         db.session.commit()
         
         print("Database seeding completed successfully!")
