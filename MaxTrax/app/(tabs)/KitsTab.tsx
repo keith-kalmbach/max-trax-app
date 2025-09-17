@@ -268,7 +268,7 @@ export default function KitsTab() {
   }
 
   return (
-    <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto', backgroundColor: 'white', minHeight: '100vh' }}>
+    <div style={{ padding: 20, paddingBottom: 48, maxWidth: 1200, margin: '0 auto', backgroundColor: 'white', minHeight: 'calc(100vh - 48px)', maxHeight: 'calc(100vh - 48px)', overflowY: 'auto', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <h1 style={{ fontSize: 24, fontWeight: 'bold', margin: 0 }}>Kit Management</h1>
         <div style={{ display: 'flex', gap: 12 }}>

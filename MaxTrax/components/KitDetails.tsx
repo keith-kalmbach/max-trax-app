@@ -447,12 +447,15 @@ export default function KitDetails({ kitNumber, onKitUpdated, onClose }: KitDeta
 
 const styles: { [key: string]: React.CSSProperties } = {
   container: {
-    maxWidth: 900,
+    backgroundColor: 'white',
+    minHeight: 'calc(100vh - 48px)',
+    maxHeight: 'calc(100vh - 48px)',
+    maxWidth: 1200,
     margin: '0 auto',
     padding: 20,
-    backgroundColor: 'white',
-    borderRadius: 8,
-    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+    paddingBottom: 48,
+    overflowY: 'auto' as const,
+    boxSizing: 'border-box',
   },
   loading: {
     textAlign: 'center',
@@ -505,7 +508,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   content: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 24,
+    gap: 20,
   },
   section: {
     padding: 20,
