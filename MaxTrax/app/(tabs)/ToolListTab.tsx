@@ -86,32 +86,11 @@ function ToolListComponent({
                 </td>
               </tr>
             ) : (
-              filtered.map((item, idx) => (
+              filtered.map((item) => (
                 <tr
-                  key={(item as any).id ?? (item as any).tool_id ?? idx}
-                  role="button"
-                  tabIndex={0}
+                  key={item.id}
+                  style={styles.row}
                   onClick={() => onRowClick?.(item)}
-                  onKeyDown={(e: React.KeyboardEvent<HTMLTableRowElement>) => {
-                    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-                      // Prevent page scroll when using Space to activate
-                      if (e.key === " " || e.key === "Spacebar") {
-                        e.preventDefault();
-                      }
-                      onRowClick?.(item);
-                    }
-                  }}
-                  style={{
-                    ...styles.row,
-                    backgroundColor:
-                      (item as any).status === "available"
-                        ? "transparent"
-                        : (item as any).status === "checked_out"
-                        ? "#fef3c7"
-                        : (item as any).status === "maintenance"
-                        ? "#fecaca"
-                        : "transparent",
-                  }}
                 >
                   {columns.map((col) => (
                     <td key={col.key} style={styles.td}>
@@ -446,4 +425,3 @@ const styles: { [k: string]: React.CSSProperties } = {
     color: "#6b7280",
   },
 };
-
