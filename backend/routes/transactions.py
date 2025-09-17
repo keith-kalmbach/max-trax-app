@@ -216,6 +216,49 @@ def get_active_checkouts():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@transactions_bp.route('/<int:transaction_id>', methods=['GET'])
+def get_transaction(transaction_id):
+    """Get a single transaction by ID"""
+    try:
+        transaction = Transaction.query.get(transaction_id)
+        if not transaction:
+            return jsonify({'error': 'Transaction not found'}), 404
+        return jsonify(transaction.to_dict())
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@transactions_bp.route('/<int:transaction_id>', methods=['PUT'])
+def update_transaction(transaction_id):
+    """Update a transaction (limited fields)"""
+    try:
+        transaction = Transaction.query.get(transaction_id)
+        if not transaction:
+            return jsonify({'error': 'Transaction not found'}), 404
+
+        data = request.get_json()
+
+        # Allowed updates
+        updatable_fields = [
+            'status', 'notes', 'checkout_location', 'return_location', 'purpose',
+            'authorized_by_edipi', 'work_order_id', 'condition_at_checkout',
+            'condition_at_return'
+        ]
+        date_fields = ['expected_return_date', 'actual_return_date', 'checkout_date']
+
+        for field in updatable_fields:
+            if field in data:
+                setattr(transaction, field, data[field])
+
+        for field in date_fields:
+            if field in data and data[field]:
+                setattr(transaction, field, datetime.fromisoformat(data[field]))
+
+        db.session.commit()
+        return jsonify(transaction.to_dict())
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
 @transactions_bp.route('/checkout-kit', methods=['POST'])
 def checkout_kit():
     """Check out a kit to a user"""
@@ -288,6 +331,21 @@ def checkout_kit():
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
+@transactions_bp.route('/<int:transaction_id>', methods=['DELETE'])
+def delete_transaction(transaction_id):
+    """Delete a transaction"""
+    try:
+        transaction = Transaction.query.get(transaction_id)
+        if not transaction:
+            return jsonify({'error': 'Transaction not found'}), 404
+
+        db.session.delete(transaction)
+        db.session.commit()
+        return jsonify({'message': 'Transaction deleted successfully'})
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
 @transactions_bp.route('/checkin-kit', methods=['POST'])
 def checkin_kit():
     """Check in a kit from a user"""

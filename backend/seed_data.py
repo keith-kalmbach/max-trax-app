@@ -7,7 +7,7 @@ Creates sample tools, users, calibrations, and work orders for testing
 from app import app
 from database import db
 from models import Tool, User, Calibration, Transaction, WorkOrder, Kit, KitTool, Notification
-from datetime import datetime, timedelta, UTC
+from datetime import datetime, timedelta, timezone
 import random
 
 def create_sample_users():
@@ -189,12 +189,12 @@ def create_sample_calibrations():
     
     for tool in tools_requiring_cal:
         # Create current calibration
-        cal_date = datetime.now(UTC) - timedelta(days=random.randint(30, 300))
+        cal_date = datetime.now(timezone.utc) - timedelta(days=random.randint(30, 300))
         exp_date = cal_date + timedelta(days=tool.calibration_interval_days)
         
         # Some tools might have expired calibration
         if random.random() < 0.3:  # 30% chance of expired calibration
-            exp_date = datetime.now(UTC) - timedelta(days=random.randint(1, 60))
+            exp_date = datetime.now(timezone.utc) - timedelta(days=random.randint(1, 60))
         
         calibration = Calibration(
             tool_id=tool.id,
@@ -204,7 +204,7 @@ def create_sample_calibrations():
             calibration_facility='PMEL Lab 1',
             certificate_number=f'CERT-{tool.tool_id}-{cal_date.strftime("%Y%m%d")}',
             calibration_standard='PMEL 00-20-14',
-            status='expired' if exp_date < datetime.now(UTC) else 'valid',
+            status='expired' if exp_date < datetime.now(timezone.utc) else 'valid',
             compliance_status='compliant',
             is_current=True,
             accuracy='±0.1%',
@@ -222,7 +222,7 @@ def create_sample_workorders():
             'work_order_number': 'WO-2024-001',
             'title': 'Generator Maintenance',
             'description': 'Quarterly maintenance on backup generator',
-            'scheduled_date': datetime.now(UTC) + timedelta(days=7),
+            'scheduled_date': datetime.now(timezone.utc) + timedelta(days=7),
             'estimated_duration_hours': 4,
             'assigned_to_edipi': '3456789012',
             'supervisor_edipi': '2345678901',
@@ -235,7 +235,7 @@ def create_sample_workorders():
             'work_order_number': 'WO-2024-002',
             'title': 'Electrical Panel Inspection',
             'description': 'Annual inspection of main electrical panel',
-            'scheduled_date': datetime.now(UTC) + timedelta(days=14),
+            'scheduled_date': datetime.now(timezone.utc) + timedelta(days=14),
             'estimated_duration_hours': 2,
             'assigned_to_edipi': '4567890123',
             'supervisor_edipi': '2345678901',
@@ -248,7 +248,7 @@ def create_sample_workorders():
             'work_order_number': 'WO-2024-003',
             'title': 'Hydraulic System Check',
             'description': 'Pressure test and fluid analysis',
-            'scheduled_date': datetime.now(UTC) + timedelta(days=3),
+            'scheduled_date': datetime.now(timezone.utc) + timedelta(days=3),
             'estimated_duration_hours': 6,
             'assigned_to_edipi': '5678901234',
             'supervisor_edipi': '2345678901',
@@ -279,7 +279,12 @@ def create_sample_kits():
             kit_type='work_order',
             work_order_id=workorder.id,
             created_by_id=users[1].id,  # Sarah Johnson (supervisor)
-            location_code=workorder.location_code
+            location_code=workorder.location_code,
+            storage_location=[
+                'Cage A - Shelf 1',
+                'Locker B - Bin 3',
+                'Warehouse C - Rack 2'
+            ][i % 3]
         )
         
         db.session.add(kit)
@@ -311,8 +316,8 @@ def create_sample_transactions():
             user_id=users[0].id,
             transaction_entity_type='tool',
             transaction_type='check_out',
-            checkout_date=datetime.now(UTC) - timedelta(days=2),
-            expected_return_date=datetime.now(UTC) + timedelta(days=5),
+            checkout_date=datetime.now(timezone.utc) - timedelta(days=2),
+            expected_return_date=datetime.now(timezone.utc) + timedelta(days=5),
             checkout_location='Building A',
             purpose='Routine maintenance',
             condition_at_checkout='good',
@@ -336,7 +341,7 @@ def create_sample_kit_transactions():
         # First, prepare the kit
         kit = kits[0]
         kit.status = 'ready'
-        kit.prepared_date = datetime.now(UTC) - timedelta(days=1)
+        kit.prepared_date = datetime.now(timezone.utc) - timedelta(days=1)
         
         # Create a kit checkout transaction
         kit_transaction = Transaction(
@@ -344,8 +349,8 @@ def create_sample_kit_transactions():
             user_id=users[1].id,  # Different user than tool transaction
             transaction_entity_type='kit',
             transaction_type='check_out',
-            checkout_date=datetime.now(UTC) - timedelta(days=1),
-            expected_return_date=datetime.now(UTC) + timedelta(days=7),
+            checkout_date=datetime.now(timezone.utc) - timedelta(days=1),
+            expected_return_date=datetime.now(timezone.utc) + timedelta(days=7),
             checkout_location='Workshop B',
             purpose=f'Work Order: {kit.name}',
             status='active',

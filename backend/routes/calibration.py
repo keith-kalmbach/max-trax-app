@@ -91,6 +91,75 @@ def create_calibration():
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
+@calibration_bp.route('/<int:calibration_id>', methods=['GET'])
+def get_calibration(calibration_id):
+    """Get a single calibration record by ID"""
+    try:
+        calibration = Calibration.query.get(calibration_id)
+        if not calibration:
+            return jsonify({'error': 'Calibration not found'}), 404
+        return jsonify(calibration.to_dict())
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@calibration_bp.route('/<int:calibration_id>', methods=['PUT'])
+def update_calibration(calibration_id):
+    """Update a calibration record"""
+    try:
+        calibration = Calibration.query.get(calibration_id)
+        if not calibration:
+            return jsonify({'error': 'Calibration not found'}), 404
+
+        data = request.get_json()
+
+        # Fields allowed to update
+        updatable_fields = [
+            'calibration_facility', 'certificate_number', 'calibration_standard',
+            'status', 'compliance_status', 'is_current', 'accuracy',
+            'measurement_range', 'environmental_conditions', 'technician_edipi',
+            'notes'
+        ]
+
+        # Date fields that may be updated
+        date_fields = ['calibration_date', 'expiration_date', 'next_due_date']
+
+        for field in updatable_fields:
+            if field in data:
+                setattr(calibration, field, data[field])
+
+        for field in date_fields:
+            if field in data and data[field]:
+                setattr(calibration, field, datetime.fromisoformat(data[field]))
+
+        # If is_current set to True, mark others for the same tool as not current
+        if 'is_current' in data and data['is_current'] is True:
+            Calibration.query.filter(
+                Calibration.tool_id == calibration.tool_id,
+                Calibration.id != calibration.id,
+                Calibration.is_current == True
+            ).update({'is_current': False})
+
+        db.session.commit()
+        return jsonify(calibration.to_dict())
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@calibration_bp.route('/<int:calibration_id>', methods=['DELETE'])
+def delete_calibration(calibration_id):
+    """Delete a calibration record"""
+    try:
+        calibration = Calibration.query.get(calibration_id)
+        if not calibration:
+            return jsonify({'error': 'Calibration not found'}), 404
+
+        db.session.delete(calibration)
+        db.session.commit()
+        return jsonify({'message': 'Calibration deleted successfully'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
 @calibration_bp.route('/import-pmel', methods=['POST'])
 def import_pmel_csv():
     """Import PMEL calibration data from CSV"""
