@@ -12,6 +12,10 @@ class Kit(db.Model):
     # Kit status and type
     status = db.Column(db.String(20), nullable=False, default='draft')  # draft, ready, checked_out, returned, archived
     kit_type = db.Column(db.String(30), nullable=False, default='work_order')  # work_order, maintenance, inspection, custom
+
+    # Align with tool schema status fields
+    # Mirrors Tool.status values: available, checked_out, maintenance, expired, retired
+    availability_status = db.Column(db.String(20), nullable=False, default='available')
     
     # Assignment and scheduling
     work_order_id = db.Column(db.Integer, db.ForeignKey('workorders.id', name='fk_kit_workorder'), nullable=True)
@@ -72,6 +76,9 @@ class Kit(db.Model):
             'description': self.description,
             'status': self.status,
             'kit_type': self.kit_type,
+            'availability_status': self.availability_status,
+            'quality_control_status': self.quality_control_status,
+            'condition': self.condition,
             'work_order_id': self.work_order_id,
             'assigned_to_edipi': self.assigned_to_edipi,
             'created_by_id': self.created_by_id,
