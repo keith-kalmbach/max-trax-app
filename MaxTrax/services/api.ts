@@ -23,6 +23,19 @@ export interface Tool {
   last_inventory_date?: string;
 }
 
+export interface Kit {
+  id: number;
+  kit_id: string;
+  name: string;
+  description?: string;
+  status: string;
+  created_by: number;
+  created_at?: string;
+  updated_at?: string;
+  tools?: Tool[];
+  tool_count?: number;
+}
+
 export interface ApiResponse<T> {
   data?: T;
   error?: string;
@@ -110,6 +123,66 @@ class ApiService {
 
   async getToolQR(toolId: string): Promise<ApiResponse<{ tool_id: string; qr_code: string; qr_data: any }>> {
     return this.fetchWithErrorHandling(`${API_BASE_URL}/tools/${toolId}/qr`);
+  }
+
+  // Kit-related methods
+  async getKits(filters?: {
+    status?: string;
+    created_by?: number;
+  }): Promise<ApiResponse<Kit[]>> {
+    const params = new URLSearchParams();
+    
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined) {
+          params.append(key, String(value));
+        }
+      });
+    }
+
+    const url = `${API_BASE_URL}/kits/${params.toString() ? `?${params.toString()}` : ''}`;
+    return this.fetchWithErrorHandling<Kit[]>(url);
+  }
+
+  async getKit(kitId: string): Promise<ApiResponse<Kit>> {
+    return this.fetchWithErrorHandling<Kit>(`${API_BASE_URL}/kits/${kitId}`);
+  }
+
+  async createKit(kitData: Partial<Kit>): Promise<ApiResponse<Kit>> {
+    return this.fetchWithErrorHandling<Kit>(`${API_BASE_URL}/kits/`, {
+      method: 'POST',
+      body: JSON.stringify(kitData),
+    });
+  }
+
+  async updateKit(kitId: string, kitData: Partial<Kit>): Promise<ApiResponse<Kit>> {
+    return this.fetchWithErrorHandling<Kit>(`${API_BASE_URL}/kits/${kitId}`, {
+      method: 'PUT',
+      body: JSON.stringify(kitData),
+    });
+  }
+
+  async deleteKit(kitId: string): Promise<ApiResponse<{ message: string }>> {
+    return this.fetchWithErrorHandling<{ message: string }>(`${API_BASE_URL}/kits/${kitId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getKitTools(kitId: string): Promise<ApiResponse<Tool[]>> {
+    return this.fetchWithErrorHandling<Tool[]>(`${API_BASE_URL}/kits/${kitId}/tools`);
+  }
+
+  async addToolToKit(kitId: string, toolId: string): Promise<ApiResponse<{ message: string }>> {
+    return this.fetchWithErrorHandling<{ message: string }>(`${API_BASE_URL}/kits/${kitId}/tools`, {
+      method: 'POST',
+      body: JSON.stringify({ tool_id: toolId }),
+    });
+  }
+
+  async removeToolFromKit(kitId: string, toolId: string): Promise<ApiResponse<{ message: string }>> {
+    return this.fetchWithErrorHandling<{ message: string }>(`${API_BASE_URL}/kits/${kitId}/tools/${toolId}`, {
+      method: 'DELETE',
+    });
   }
 }
 
