@@ -1,5 +1,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { apiService, Kit } from "../../services/api";
+import KitBuilder from "../../components/KitBuilder";
+import KitDetails from "../../components/KitDetails";
 
 export type KitItem = Kit;
 
@@ -20,14 +22,27 @@ export type KitsTabProps = {
 };
 
 const defaultColumns: Column[] = [
-  { key: "kit_id", label: "Kit ID" },
+  { key: "kit_number", label: "Kit Number" },
   { key: "name", label: "Name" },
   { key: "description", label: "Description" },
   { key: "status", label: "Status" },
-  { key: "tool_count", label: "Tool Count" },
+  { key: "kit_type", label: "Type" },
+  { key: "total_tools", label: "Total Tools" },
+  { key: "available_tools_count", label: "Available" },
+  { key: "is_complete", label: "Complete" },
   { key: "created_at", label: "Created" },
 ];
 
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case 'draft': return '#6b7280';
+    case 'ready': return '#10b981';
+    case 'checked_out': return '#f59e0b';
+    case 'returned': return '#3b82f6';
+    case 'archived': return '#6b7280';
+    default: return '#6b7280';
+  }
+};
 
 function KitListComponent({
   items = [],
@@ -99,6 +114,17 @@ function KitListComponent({
                     <td key={col.key} style={styles.td}>
                       {col.key === 'created_at' && (item as any)[col.key] 
                         ? new Date((item as any)[col.key]).toLocaleDateString()
+                        : col.key === 'is_complete'
+                        ? ((item as any)[col.key] ? 'Yes' : 'No')
+                        : col.key === 'status'
+                        ? (
+                          <span style={{
+                            ...styles.statusBadge,
+                            backgroundColor: getStatusColor((item as any)[col.key])
+                          }}>
+                            {String((item as any)[col.key] ?? "").replace('_', ' ').toUpperCase()}
+                          </span>
+                        )
                         : String((item as any)[col.key] ?? "")}
                     </td>
                   ))}
@@ -117,41 +143,87 @@ export default function KitsTab() {
   const [kits, setKits] = useState<KitItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<'list' | 'create' | 'details'>('list');
+  const [selectedKitNumber, setSelectedKitNumber] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchKits = async () => {
-      setLoading(true);
-      setError(null);
-      
-      const response = await apiService.getKits();
-      
-      if (response.error) {
-        setError(response.error);
-      } else if (response.data) {
-        setKits(response.data);
-      }
-      
-      setLoading(false);
-    };
-
     fetchKits();
   }, []);
 
-  const handleRowClick = (item: KitItem) => {
-    console.log('Kit clicked:', item);
-    // TODO: Navigate to kit details or perform action
-  };
-
-  const handleRefresh = async () => {
+  const fetchKits = async () => {
+    setLoading(true);
+    setError(null);
+    
     const response = await apiService.getKits();
+    
     if (response.error) {
       setError(response.error);
     } else if (response.data) {
       setKits(response.data);
-      setError(null);
     }
+    
+    setLoading(false);
   };
 
+  const handleRowClick = (item: KitItem) => {
+    setSelectedKitNumber(item.kit_number);
+    setView('details');
+  };
+
+  const handleCreateKit = () => {
+    setView('create');
+  };
+
+  const handleKitCreated = (kit: Kit) => {
+    setKits(prev => [kit, ...prev]);
+    setView('list');
+  };
+
+  const handleKitUpdated = (kit: Kit) => {
+    setKits(prev => prev.map(k => k.id === kit.id ? kit : k));
+  };
+
+  const handleBackToList = () => {
+    setView('list');
+    setSelectedKitNumber(null);
+  };
+
+  const handleRefresh = async () => {
+    await fetchKits();
+  };
+
+  if (loading) {
+    return (
+      <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto' }}>
+        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: 'bold' }}>Kit Management</h1>
+        <div style={{ textAlign: 'center', padding: 40, color: '#6b7280' }}>
+          Loading kits...
+        </div>
+      </div>
+    );
+  }
+
+  // Handle different views
+  if (view === 'create') {
+    return (
+      <KitBuilder
+        onKitCreated={handleKitCreated}
+        onCancel={handleBackToList}
+      />
+    );
+  }
+
+  if (view === 'details' && selectedKitNumber) {
+    return (
+      <KitDetails
+        kitNumber={selectedKitNumber}
+        onKitUpdated={handleKitUpdated}
+        onClose={handleBackToList}
+      />
+    );
+  }
+
+  // Default list view
   if (loading) {
     return (
       <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto' }}>
@@ -199,20 +271,37 @@ export default function KitsTab() {
     <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto', backgroundColor: 'white', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <h1 style={{ fontSize: 24, fontWeight: 'bold', margin: 0 }}>Kit Management</h1>
-        <button 
-          onClick={handleRefresh}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#3b82f6',
-            color: 'white',
-            border: 'none',
-            borderRadius: 6,
-            cursor: 'pointer',
-            fontSize: 14
-          }}
-        >
-          Refresh
-        </button>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button 
+            onClick={handleCreateKit}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#10b981',
+              color: 'white',
+              border: 'none',
+              borderRadius: 6,
+              cursor: 'pointer',
+              fontSize: 14,
+              fontWeight: 500
+            }}
+          >
+            Create Kit
+          </button>
+          <button 
+            onClick={handleRefresh}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#3b82f6',
+              color: 'white',
+              border: 'none',
+              borderRadius: 6,
+              cursor: 'pointer',
+              fontSize: 14
+            }}
+          >
+            Refresh
+          </button>
+        </div>
       </div>
       <KitListComponent 
         items={kits}
@@ -280,5 +369,12 @@ const styles: { [k: string]: React.CSSProperties } = {
     padding: 24,
     textAlign: "center",
     color: "#6b7280",
+  },
+  statusBadge: {
+    padding: '4px 8px',
+    borderRadius: 12,
+    color: 'white',
+    fontSize: 11,
+    fontWeight: 600,
   },
 };

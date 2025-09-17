@@ -16,6 +16,7 @@ class Kit(db.Model):
     # Assignment and scheduling
     work_order_id = db.Column(db.Integer, db.ForeignKey('workorders.id', name='fk_kit_workorder'), nullable=True)
     created_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    assigned_to_edipi = db.Column(db.String(10), nullable=True)  # Direct assignment field
     
     # Dates
     prepared_date = db.Column(db.DateTime, nullable=True)
@@ -73,12 +74,12 @@ class Kit(db.Model):
         return self.current_checkout_transaction is not None
     
     @property
-    def assigned_to_edipi(self):
-        """Get EDIPI of user who has kit checked out"""
+    def current_assigned_edipi(self):
+        """Get EDIPI of user who has kit checked out (from transaction)"""
         checkout_transaction = self.current_checkout_transaction
         if checkout_transaction and hasattr(checkout_transaction, 'user'):
             return checkout_transaction.user.edipi
-        return None
+        return self.assigned_to_edipi  # Fall back to direct assignment
     
     @property
     def checkout_date(self):
@@ -92,8 +93,8 @@ class Kit(db.Model):
         checkout_transaction = self.current_checkout_transaction
         return checkout_transaction.expected_return_date if checkout_transaction else None
     
-    def to_dict(self):
-        return {
+    def to_dict(self, include_tools=False):
+        result = {
             'id': self.id,
             'kit_number': self.kit_number,
             'name': self.name,
@@ -116,6 +117,11 @@ class Kit(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }
+        
+        if include_tools:
+            result['tools'] = [kt.to_dict(include_tool=True) for kt in self.kit_tools]
+            
+        return result
 
 
 class KitTool(db.Model):
@@ -140,8 +146,8 @@ class KitTool(db.Model):
     def __repr__(self):
         return f'<KitTool Kit:{self.kit_id} Tool:{self.tool_id}>'
     
-    def to_dict(self):
-        return {
+    def to_dict(self, include_tool=True):
+        result = {
             'id': self.id,
             'kit_id': self.kit_id,
             'tool_id': self.tool_id,
@@ -151,3 +157,8 @@ class KitTool(db.Model):
             'status': self.status,
             'date_added': self.date_added.isoformat() if self.date_added else None
         }
+        
+        if include_tool and self.tool:
+            result['tool'] = self.tool.to_dict()
+            
+        return result
