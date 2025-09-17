@@ -102,3 +102,20 @@ def update_user(edipi):
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
+
+@users_bp.route('/<string:edipi>', methods=['DELETE'])
+def delete_user(edipi):
+    """Delete a user by EDIPI"""
+    try:
+        user = User.query.filter_by(edipi=edipi).first()
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+
+        db.session.delete(user)
+        db.session.commit()
+
+        return jsonify({'message': 'User deleted successfully'})
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
