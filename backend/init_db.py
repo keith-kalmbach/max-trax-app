@@ -21,9 +21,18 @@ def init_database():
             db.engine.connect()
             print("✅ Database connection successful")
             
-            # Drop all tables (if they exist)
-            print("Dropping existing tables...")
-            db.drop_all()
+            # Drop all tables safely with CASCADE to avoid stale constraint names
+            print("Dropping existing tables (safe, CASCADE)...")
+            inspector = db.inspect(db.engine)
+            tables = inspector.get_table_names()
+            with db.engine.connect() as conn:
+                trans = conn.begin()
+                for table in tables:
+                    try:
+                        conn.execute(db.text(f'DROP TABLE IF EXISTS "{table}" CASCADE'))
+                    except Exception as e:
+                        print(f"  ⚠️  Could not drop table {table}: {e}")
+                trans.commit()
             
             # Create all tables
             print("Creating database tables...")
