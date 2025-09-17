@@ -15,14 +15,10 @@ class Kit(db.Model):
     
     # Assignment and scheduling
     work_order_id = db.Column(db.Integer, db.ForeignKey('workorders.id', name='fk_kit_workorder'), nullable=True)
-    assigned_to_edipi = db.Column(db.String(10), nullable=True)
     created_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     
     # Dates
     prepared_date = db.Column(db.DateTime, nullable=True)
-    checkout_date = db.Column(db.DateTime, nullable=True)
-    expected_return_date = db.Column(db.DateTime, nullable=True)
-    actual_return_date = db.Column(db.DateTime, nullable=True)
     
     # Location
     location_code = db.Column(db.String(4), nullable=True)
@@ -35,6 +31,7 @@ class Kit(db.Model):
     
     # Relationships
     kit_tools = db.relationship('KitTool', backref='kit', lazy=True, cascade='all, delete-orphan')
+    transactions = db.relationship('Transaction', backref='kit', lazy=True)
     
     def __repr__(self):
         return f'<Kit {self.kit_number}: {self.name}>'
@@ -64,6 +61,37 @@ class Kit(db.Model):
         """Get list of tools with expired calibration"""
         return [kt for kt in self.kit_tools if kt.tool.is_calibration_expired]
     
+    @property
+    def current_checkout_transaction(self):
+        """Get the current active checkout transaction for this kit"""
+        return next((t for t in self.transactions 
+                    if t.transaction_type == 'check_out' and t.status == 'active'), None)
+    
+    @property
+    def is_checked_out(self):
+        """Check if kit is currently checked out"""
+        return self.current_checkout_transaction is not None
+    
+    @property
+    def assigned_to_edipi(self):
+        """Get EDIPI of user who has kit checked out"""
+        checkout_transaction = self.current_checkout_transaction
+        if checkout_transaction and hasattr(checkout_transaction, 'user'):
+            return checkout_transaction.user.edipi
+        return None
+    
+    @property
+    def checkout_date(self):
+        """Get checkout date from current transaction"""
+        checkout_transaction = self.current_checkout_transaction
+        return checkout_transaction.checkout_date if checkout_transaction else None
+    
+    @property
+    def expected_return_date(self):
+        """Get expected return date from current transaction"""
+        checkout_transaction = self.current_checkout_transaction
+        return checkout_transaction.expected_return_date if checkout_transaction else None
+    
     def to_dict(self):
         return {
             'id': self.id,
@@ -78,13 +106,13 @@ class Kit(db.Model):
             'prepared_date': self.prepared_date.isoformat() if self.prepared_date else None,
             'checkout_date': self.checkout_date.isoformat() if self.checkout_date else None,
             'expected_return_date': self.expected_return_date.isoformat() if self.expected_return_date else None,
-            'actual_return_date': self.actual_return_date.isoformat() if self.actual_return_date else None,
             'location_code': self.location_code,
             'storage_location': self.storage_location,
             'notes': self.notes,
             'total_tools': self.total_tools,
             'available_tools_count': self.available_tools_count,
             'is_complete': self.is_complete,
+            'is_checked_out': self.is_checked_out,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }

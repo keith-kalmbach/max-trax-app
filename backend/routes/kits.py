@@ -200,43 +200,13 @@ def prepare_kit(kit_number):
         return jsonify({'error': str(e)}), 500
 
 @kits_bp.route('/<string:kit_number>/checkout', methods=['POST'])
-def checkout_kit(kit_number):
-    """Check out a kit to a user"""
-    try:
-        kit = Kit.query.filter_by(kit_number=kit_number).first()
-        if not kit:
-            return jsonify({'error': 'Kit not found'}), 404
-        
-        data = request.get_json()
-        
-        if 'user_edipi' not in data:
-            return jsonify({'error': 'Missing required field: user_edipi'}), 400
-        
-        # Find user
-        user = User.query.filter_by(edipi=data['user_edipi']).first()
-        if not user:
-            return jsonify({'error': 'User not found'}), 404
-        
-        if kit.status != 'ready':
-            return jsonify({'error': 'Kit is not ready for checkout'}), 409
-        
-        kit.status = 'checked_out'
-        kit.assigned_to_edipi = data['user_edipi']
-        kit.checkout_date = datetime.utcnow()
-        
-        if 'expected_return_date' in data:
-            kit.expected_return_date = datetime.fromisoformat(data['expected_return_date'])
-        
-        db.session.commit()
-        
-        return jsonify({
-            'message': 'Kit checked out successfully',
-            'kit': kit.to_dict()
-        })
-    
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+def checkout_kit_deprecated(kit_number):
+    """DEPRECATED: Use /transactions/checkout-kit instead"""
+    return jsonify({
+        'error': 'This endpoint is deprecated. Use POST /transactions/checkout-kit instead.',
+        'new_endpoint': '/transactions/checkout-kit',
+        'required_fields': ['kit_number', 'user_edipi']
+    }), 410
 
 @kits_bp.route('/ready', methods=['GET'])
 def get_ready_kits():
