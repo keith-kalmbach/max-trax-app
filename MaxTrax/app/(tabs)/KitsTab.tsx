@@ -218,6 +218,7 @@ export default function KitsTab() {
       <KitDetails
         kitNumber={selectedKitNumber}
         onKitUpdated={handleKitUpdated}
+        onKitDeleted={handleRefresh}
         onClose={handleBackToList}
       />
     );

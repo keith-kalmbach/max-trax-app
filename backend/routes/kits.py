@@ -134,6 +134,31 @@ def delete_kit(kit_number):
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
+@kits_bp.route('/<string:kit_number>', methods=['DELETE'])
+def delete_kit(kit_number):
+    """Delete a kit and all its associated tools"""
+    try:
+        kit = Kit.query.filter_by(kit_number=kit_number).first()
+        if not kit:
+            return jsonify({'error': 'Kit not found'}), 404
+        
+        # Check if kit can be deleted (not checked out)
+        if kit.status == 'checked_out':
+            return jsonify({'error': 'Cannot delete kit that is currently checked out'}), 409
+        
+        # Delete all kit tools first (due to foreign key constraints)
+        KitTool.query.filter_by(kit_id=kit.id).delete()
+        
+        # Delete the kit
+        db.session.delete(kit)
+        db.session.commit()
+        
+        return jsonify({'message': f'Kit {kit_number} deleted successfully'})
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
 @kits_bp.route('/<string:kit_number>/tools', methods=['POST'])
 def add_tool_to_kit(kit_number):
     """Add a tool to a kit"""

@@ -4,15 +4,17 @@ import { apiService, Tool } from '../services/api';
 interface ToolDetailsProps {
   toolId: string;
   onToolUpdated?: (tool: Tool) => void;
+  onToolDeleted?: () => void;
   onClose?: () => void;
 }
 
-export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDetailsProps) {
+export default function ToolDetails({ toolId, onToolUpdated, onToolDeleted, onClose }: ToolDetailsProps) {
   const [tool, setTool] = useState<Tool | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editData, setEditData] = useState({
     name: '',
     description: '',
@@ -26,7 +28,7 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
     requires_calibration: false,
     calibration_interval_days: 365,
     condition: '',
-    value: ''
+    value: 0,
   });
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
         requires_calibration: response.data.requires_calibration,
         calibration_interval_days: response.data.calibration_interval_days || 365,
         condition: response.data.condition,
-        value: response.data.value ? String(response.data.value) : ''
+        value: response.data.value || 0,
       });
     }
     
@@ -68,13 +70,7 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
     setError(null);
     setSuccess(null);
 
-    const updateData = {
-      ...editData,
-      value: editData.value ? parseFloat(editData.value) : undefined,
-      calibration_interval_days: editData.requires_calibration ? editData.calibration_interval_days : undefined
-    };
-
-    const response = await apiService.updateTool(tool.tool_id, updateData);
+    const response = await apiService.updateTool(tool.tool_id, editData);
     if (response.error) {
       setError(response.error);
     } else if (response.data) {
@@ -85,6 +81,30 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
       
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(null), 3000);
+    }
+  };
+
+  const handleDeleteTool = async () => {
+    if (!tool) return;
+
+    setError(null);
+    setLoading(true);
+    
+    try {
+      const response = await apiService.deleteTool(tool.tool_id);
+      if (response.error) {
+        setError(`Failed to delete tool: ${response.error}`);
+        setShowDeleteModal(false);
+      } else {
+        setShowDeleteModal(false);
+        onToolDeleted?.(); // Trigger refresh of the parent list
+        onClose?.();
+      }
+    } catch (err) {
+      setError(`Network error: ${err instanceof Error ? err.message : 'Unknown error occurred'}`);
+      setShowDeleteModal(false);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -148,6 +168,13 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
           <h2 style={styles.title}>Tool Details</h2>
           <div style={styles.headerActions}>
             {getStatusBadge(tool.status)}
+            <button 
+              onClick={() => setShowDeleteModal(true)} 
+              style={styles.deleteButton}
+              title="Delete Tool"
+            >
+              🗑️
+            </button>
             <button onClick={onClose} style={styles.closeButton}>
               ✕
             </button>
@@ -363,7 +390,7 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
                   <input
                     type="number"
                     value={editData.value}
-                    onChange={(e) => setEditData(prev => ({ ...prev, value: e.target.value }))}
+                    onChange={(e) => setEditData(prev => ({ ...prev, value: parseFloat(e.target.value) || 0 }))}
                     style={styles.input}
                     step="0.01"
                   />
@@ -483,6 +510,35 @@ export default function ToolDetails({ toolId, onToolUpdated, onClose }: ToolDeta
           </div>
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modal}>
+            <h3 style={styles.modalTitle}>Delete Tool</h3>
+            <p style={styles.modalMessage}>
+              Are you sure you want to delete tool "{tool.description}" ({tool.tool_id})?
+              <br />
+              <strong>This action cannot be undone.</strong>
+            </p>
+            <div style={styles.modalActions}>
+              <button 
+                onClick={() => setShowDeleteModal(false)} 
+                style={styles.modalCancelButton}
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleDeleteTool} 
+                style={styles.modalDeleteButton}
+                disabled={loading}
+              >
+                {loading ? 'Deleting...' : 'Delete Tool'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -565,9 +621,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     margin: 0,
     color: '#374151',
   },
-  editButton: {
+  deleteButton: {
     padding: '6px 12px',
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#dc2626',
     color: 'white',
     border: 'none',
     borderRadius: 4,
@@ -676,26 +732,6 @@ const styles: { [key: string]: React.CSSProperties } = {
   editActions: {
     display: 'flex',
     justifyContent: 'flex-end',
-    gap: 12,
-    paddingTop: 16,
-    borderTop: '1px solid #e5e7eb',
-    marginTop: 20,
-  },
-  cancelButton: {
-    padding: '8px 16px',
-    backgroundColor: '#f3f4f6',
-    border: '1px solid #d1d5db',
-    borderRadius: 6,
-    cursor: 'pointer',
-    fontSize: 14,
-    color: '#374151',
-  },
-  saveButton: {
-    padding: '8px 16px',
-    backgroundColor: '#10b981',
-    color: 'white',
-    border: 'none',
-    borderRadius: 6,
     cursor: 'pointer',
     fontSize: 14,
     fontWeight: 500,
@@ -731,5 +767,61 @@ const styles: { [key: string]: React.CSSProperties } = {
     color: '#dc2626',
     marginBottom: 16,
     fontSize: 14,
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+  },
+  modal: {
+    backgroundColor: 'white',
+    borderRadius: 8,
+    padding: 24,
+    maxWidth: 400,
+    width: '90%',
+    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 600,
+    marginBottom: 12,
+    color: '#111827',
+  },
+  modalMessage: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginBottom: 20,
+    lineHeight: 1.5,
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: 12,
+  },
+  modalCancelButton: {
+    padding: '8px 16px',
+    backgroundColor: '#f3f4f6',
+    color: '#374151',
+    border: 'none',
+    borderRadius: 4,
+    cursor: 'pointer',
+    fontSize: 14,
+  },
+  modalDeleteButton: {
+    padding: '8px 16px',
+    backgroundColor: '#dc2626',
+    color: 'white',
+    border: 'none',
+    borderRadius: 4,
+    cursor: 'pointer',
+    fontSize: 14,
+    fontWeight: 500,
   },
 };

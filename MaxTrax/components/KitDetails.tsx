@@ -4,10 +4,11 @@ import { apiService, Kit, Tool, KitTool } from '../services/api';
 interface KitDetailsProps {
   kitNumber: string;
   onKitUpdated?: (kit: Kit) => void;
+  onKitDeleted?: () => void;
   onClose?: () => void;
 }
 
-export default function KitDetails({ kitNumber, onKitUpdated, onClose }: KitDetailsProps) {
+export default function KitDetails({ kitNumber, onKitUpdated, onKitDeleted, onClose }: KitDetailsProps) {
   const [kit, setKit] = useState<Kit | null>(null);
   const [availableTools, setAvailableTools] = useState<Tool[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -24,6 +25,7 @@ export default function KitDetails({ kitNumber, onKitUpdated, onClose }: KitDeta
     storage_location: '',
     notes: ''
   });
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     loadKit();
@@ -122,6 +124,30 @@ export default function KitDetails({ kitNumber, onKitUpdated, onClose }: KitDeta
     }
   };
 
+  const handleDeleteKit = async () => {
+    if (!kit) return;
+
+    setError(null);
+    setLoading(true);
+    
+    try {
+      const response = await apiService.deleteKit(kit.kit_number);
+      if (response.error) {
+        setError(`Failed to delete kit: ${response.error}`);
+        setShowDeleteModal(false);
+      } else {
+        setShowDeleteModal(false);
+        onKitDeleted?.(); // Trigger refresh of the parent list
+        onClose?.();
+      }
+    } catch (err) {
+      setError(`Network error: ${err instanceof Error ? err.message : 'Unknown error occurred'}`);
+      setShowDeleteModal(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const filteredTools = availableTools.filter(tool =>
     !kit?.tools?.some(kt => kt.tool?.id === tool.id) &&
     (tool.tool_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -177,6 +203,13 @@ export default function KitDetails({ kitNumber, onKitUpdated, onClose }: KitDeta
           <h2 style={styles.title}>Kit Details</h2>
           <div style={styles.headerActions}>
             {getStatusBadge(kit.status)}
+            <button 
+              onClick={() => setShowDeleteModal(true)} 
+              style={styles.deleteButton}
+              title="Delete Kit"
+            >
+              🗑️
+            </button>
             <button onClick={onClose} style={styles.closeButton}>
               ✕
             </button>
@@ -441,6 +474,35 @@ export default function KitDetails({ kitNumber, onKitUpdated, onClose }: KitDeta
             )}
           </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modal}>
+            <h3 style={styles.modalTitle}>Delete Kit</h3>
+            <p style={styles.modalMessage}>
+              Are you sure you want to delete kit "{kit.name}" ({kit.kit_number})?
+              <br />
+              <strong>This action cannot be undone.</strong>
+            </p>
+            <div style={styles.modalActions}>
+              <button 
+                onClick={() => setShowDeleteModal(false)} 
+                style={styles.modalCancelButton}
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleDeleteKit} 
+                style={styles.modalDeleteButton}
+                disabled={loading}
+              >
+                {loading ? 'Deleting...' : 'Delete Kit'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -500,6 +562,15 @@ const styles: { [key: string]: React.CSSProperties } = {
     padding: '6px 12px',
     backgroundColor: '#f3f4f6',
     color: '#374151',
+    border: 'none',
+    borderRadius: 4,
+    cursor: 'pointer',
+    fontSize: 14,
+  },
+  deleteButton: {
+    padding: '6px 12px',
+    backgroundColor: '#dc2626',
+    color: 'white',
     border: 'none',
     borderRadius: 4,
     cursor: 'pointer',
@@ -725,5 +796,61 @@ const styles: { [key: string]: React.CSSProperties } = {
     color: '#dc2626',
     marginBottom: 16,
     fontSize: 14,
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+  },
+  modal: {
+    backgroundColor: 'white',
+    borderRadius: 8,
+    padding: 24,
+    maxWidth: 400,
+    width: '90%',
+    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 600,
+    marginBottom: 12,
+    color: '#111827',
+  },
+  modalMessage: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginBottom: 20,
+    lineHeight: 1.5,
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: 12,
+  },
+  modalCancelButton: {
+    padding: '8px 16px',
+    backgroundColor: '#f3f4f6',
+    color: '#374151',
+    border: 'none',
+    borderRadius: 4,
+    cursor: 'pointer',
+    fontSize: 14,
+  },
+  modalDeleteButton: {
+    padding: '8px 16px',
+    backgroundColor: '#dc2626',
+    color: 'white',
+    border: 'none',
+    borderRadius: 4,
+    cursor: 'pointer',
+    fontSize: 14,
+    fontWeight: 500,
   },
 };

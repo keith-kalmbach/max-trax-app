@@ -217,6 +217,7 @@ export default function ToolListTab() {
       <ToolDetails
         toolId={selectedToolId}
         onToolUpdated={handleToolUpdated}
+        onToolDeleted={handleRefresh}
         onClose={handleBackToList}
       />
     );
