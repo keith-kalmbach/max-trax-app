@@ -121,6 +121,21 @@ def update_workorder(work_order_number):
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
+@workorders_bp.route('/<string:work_order_number>', methods=['DELETE'])
+def delete_workorder(work_order_number):
+    """Delete a work order"""
+    try:
+        workorder = WorkOrder.query.filter_by(work_order_number=work_order_number).first()
+        if not workorder:
+            return jsonify({'error': 'Work order not found'}), 404
+
+        db.session.delete(workorder)
+        db.session.commit()
+        return jsonify({'message': 'Work order deleted successfully'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
 @workorders_bp.route('/overdue', methods=['GET'])
 def get_overdue_workorders():
     """Get overdue work orders"""

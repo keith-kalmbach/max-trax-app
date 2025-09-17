@@ -281,7 +281,12 @@ def create_sample_kits():
             work_order_id=workorder.id,
             assigned_to_edipi=workorder.assigned_to_edipi,
             created_by_id=users[1].id,  # Sarah Johnson (supervisor)
-            location_code=workorder.location_code
+            location_code=workorder.location_code,
+            storage_location=[
+                'Cage A - Shelf 1',
+                'Locker B - Bin 3',
+                'Warehouse C - Rack 2'
+            ][i % 3]
         )
         
         db.session.add(kit)

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from database import db
 
 class Calibration(db.Model):
@@ -42,9 +42,9 @@ class Calibration(db.Model):
         return datetime.utcnow() > self.expiration_date
     
     @property
-    def is_due_soon(self, days_ahead=30):
-        """Check if calibration is due within specified days"""
-        return datetime.utcnow() + timedelta(days=days_ahead) >= self.expiration_date
+    def is_due_soon(self):
+        """Check if calibration is due within the next 30 days"""
+        return datetime.utcnow() + timedelta(days=30) >= self.expiration_date
     
     @property
     def days_until_expiration(self):
@@ -80,7 +80,7 @@ class Calibration(db.Model):
             'technician_edipi': self.technician_edipi,
             'notes': self.notes,
             'is_expired': self.is_expired,
-            'is_due_soon': self.is_due_soon(),
+            'is_due_soon': self.is_due_soon,
             'days_until_expiration': self.days_until_expiration,
             'is_pmel_compliant': self.is_pmel_compliant,
             'created_at': self.created_at.isoformat() if self.created_at else None,
