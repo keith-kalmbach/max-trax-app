@@ -1,4 +1,5 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ToastProvider, useToast } from "../../hooks/ToastProvider";
 import { apiService, Tool } from "../../services/api";
 
 export type ToolItem = Tool;
@@ -27,7 +28,6 @@ const defaultColumns: Column[] = [
   { key: "status", label: "Status" },
   { key: "location_code", label: "Location" },
 ];
-
 
 function ToolListComponent({
   items = [],
@@ -84,16 +84,32 @@ function ToolListComponent({
                 </td>
               </tr>
             ) : (
-              filtered.map((item) => (
+              filtered.map((item, idx) => (
                 <tr
-                  key={item.id}
+                  key={(item as any).id ?? (item as any).tool_id ?? idx}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onRowClick?.(item)}
+                  onKeyDown={(e: React.KeyboardEvent<HTMLTableRowElement>) => {
+                    if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+                      // Prevent page scroll when using Space to activate
+                      if (e.key === " " || e.key === "Spacebar") {
+                        e.preventDefault();
+                      }
+                      onRowClick?.(item);
+                    }
+                  }}
                   style={{
                     ...styles.row,
-                    backgroundColor: item.status === 'available' ? 'transparent' : 
-                                   item.status === 'checked_out' ? '#fef3c7' :
-                                   item.status === 'maintenance' ? '#fecaca' : 'transparent'
+                    backgroundColor:
+                      (item as any).status === "available"
+                        ? "transparent"
+                        : (item as any).status === "checked_out"
+                        ? "#fef3c7"
+                        : (item as any).status === "maintenance"
+                        ? "#fecaca"
+                        : "transparent",
                   }}
-                  onClick={() => onRowClick?.(item)}
                 >
                   {columns.map((col) => (
                     <td key={col.key} style={styles.td}>
@@ -110,18 +126,20 @@ function ToolListComponent({
   );
 }
 
-// Main page component that fetches and displays tools from the backend
+// Main page component that fetches and holds data
 export default function ToolListTab() {
   const [tools, setTools] = useState<ToolItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let mounted = true;
     const fetchTools = async () => {
       setLoading(true);
       setError(null);
       
       const response = await apiService.getTools();
+      if (!mounted) return;
       
       if (response.error) {
         setError(response.error);
@@ -133,14 +151,15 @@ export default function ToolListTab() {
     };
 
     fetchTools();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const handleRowClick = (item: ToolItem) => {
-    console.log('Tool clicked:', item);
-    // TODO: Navigate to tool details or perform action
-  };
-
   const handleRefresh = async () => {
+    setLoading(true);
+      setError(null);
+
     const response = await apiService.getTools();
     if (response.error) {
       setError(response.error);
@@ -148,13 +167,64 @@ export default function ToolListTab() {
       setTools(response.data);
       setError(null);
     }
+
+    setLoading(false);
+  };
+
+  const handleRowClick = (item: ToolItem) => {
+    console.log("Tool clicked:", item);
+    // TODO: Navigate to tool details or perform action
+  };
+
+    return (
+    <ToastProvider>
+      <ToolListWithToastControls
+        tools={tools}
+        loading={loading}
+        error={error}
+        onRefresh={handleRefresh}
+        onRowClick={handleRowClick}
+      />
+    </ToastProvider>
+  );
+}
+
+// New child component (runs inside ToastProvider so useToast is valid)
+function ToolListWithToastControls({
+  tools,
+  loading,
+  error,
+  onRefresh,
+  onRowClick,
+}: {
+  tools: ToolItem[];
+  loading: boolean;
+  error: string | null;
+  onRefresh: () => Promise<void> | void;
+  onRowClick?: (item: ToolItem) => void;
+}) {
+  const { show } = useToast();
+
+  const handleShowSuccess = () => {
+    show("Saved successfully", "success");
+};
+
+  const handleShowFailure = () => {
+    show("Failed to save", "error", {
+      actionLabel: "Undo",
+      onAction: () => {
+        console.log("Undo clicked");
+      },
+    });
   };
 
   if (loading) {
     return (
-      <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto' }}>
-        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: 'bold' }}>Tool Inventory</h1>
-        <div style={{ textAlign: 'center', padding: 40, color: '#6b7280' }}>
+      <div style={{ padding: 20, maxWidth: 1200, margin: "0 auto" }}>
+        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: "bold" }}>
+          Tool Inventory
+        </h1>
+        <div style={{ textAlign: "center", padding: 40, color: "#6b7280" }}>
           Loading tools...
         </div>
       </div>
@@ -163,27 +233,31 @@ export default function ToolListTab() {
 
   if (error) {
     return (
-      <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto' }}>
-        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: 'bold' }}>Tool Inventory</h1>
-        <div style={{ 
-          padding: 20, 
-          backgroundColor: '#fef2f2', 
-          border: '1px solid #fecaca', 
-          borderRadius: 8, 
-          color: '#dc2626',
-          marginBottom: 20
-        }}>
+      <div style={{ padding: 20, maxWidth: 1200, margin: "0 auto" }}>
+        <h1 style={{ marginBottom: 20, fontSize: 24, fontWeight: "bold" }}>
+          Tool Inventory
+        </h1>
+        <div
+          style={{
+            padding: 20,
+            backgroundColor: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: 8,
+            color: "#dc2626",
+            marginBottom: 20,
+          }}
+        >
           <strong>Error loading tools:</strong> {error}
-          <button 
-            onClick={handleRefresh}
+          <button
+            onClick={onRefresh}
             style={{
               marginLeft: 10,
-              padding: '4px 8px',
-              backgroundColor: '#dc2626',
-              color: 'white',
-              border: 'none',
+              padding: "4px 8px",
+              backgroundColor: "#dc2626",
+              color: "white",
+              border: "none",
               borderRadius: 4,
-              cursor: 'pointer'
+              cursor: "pointer",
             }}
           >
             Retry
@@ -194,29 +268,55 @@ export default function ToolListTab() {
   }
 
   return (
-    <div style={{ padding: 20, maxWidth: 1200, margin: '0 auto', backgroundColor: 'white', minHeight: '100vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 'bold', margin: 0 }}>Tool Inventory</h1>
-        <button 
-          onClick={handleRefresh}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#3b82f6',
-            color: 'white',
-            border: 'none',
-            borderRadius: 6,
-            cursor: 'pointer',
-            fontSize: 14
-          }}
-        >
-          Refresh
-        </button>
+    <div style={{ padding: 20, maxWidth: 1200, margin: "0 auto", backgroundColor: "white", minHeight: "100vh" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+        <h1 style={{ fontSize: 24, fontWeight: "bold", margin: 0 }}>Tool Inventory</h1>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            onClick={() => handleShowSuccess()}
+            style={{
+              padding: "8px 16px",
+              backgroundColor: "#10b981",
+              color: "white",
+              border: "none",
+              borderRadius: 6,
+              cursor: "pointer",
+              fontSize: 14,
+            }}
+          >
+            Show Success
+          </button>
+          <button
+            onClick={() => handleShowFailure()}
+            style={{
+              padding: "8px 16px",
+              backgroundColor: "#ef4444",
+              color: "white",
+              border: "none",
+              borderRadius: 6,
+              cursor: "pointer",
+              fontSize: 14,
+            }}
+          >
+            Show Failure
+          </button>
+          <button
+            onClick={onRefresh}
+            style={{
+              padding: "8px 16px",
+              backgroundColor: "#3b82f6",
+              color: "white",
+              border: "none",
+              borderRadius: 6,
+              cursor: "pointer",
+              fontSize: 14,
+            }}
+          >
+            Refresh
+          </button>
+        </div>
       </div>
-      <ToolListComponent 
-        items={tools}
-        onRowClick={handleRowClick}
-        emptyMessage="No tools found in inventory."
-      />
+      <ToolListComponent items={tools} onRowClick={onRowClick} emptyMessage="No tools found in inventory." />
     </div>
   );
 }
@@ -280,3 +380,4 @@ const styles: { [k: string]: React.CSSProperties } = {
     color: "#6b7280",
   },
 };
+
