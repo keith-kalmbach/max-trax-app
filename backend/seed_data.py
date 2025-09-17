@@ -276,6 +276,7 @@ def create_sample_kits():
             name=f'Kit for {workorder.title}',
             description=f'Tool kit prepared for work order {workorder.work_order_number}',
             status='draft',
+            availability_status='available',
             kit_type='work_order',
             work_order_id=workorder.id,
             assigned_to_edipi=workorder.assigned_to_edipi,

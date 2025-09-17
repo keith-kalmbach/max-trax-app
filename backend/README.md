@@ -8,17 +8,55 @@ A Flask-based REST API for tool inventory management, calibration tracking, and 
 - **User Management**: User accounts with 10-digit EDIPI identifiers
 - **Calibration Tracking**: PMEL 00-20-14 compliant calibration management
 
+### Quick Start
+
+1. Open a new terminal
+2. Change into the backend directory:
+   ```bash
+   cd backend
+   ```
+3. Start PostgreSQL with Docker (detached):
+   ```bash
+   docker compose up -d
+   ```
+4. Create and activate a virtual environment, then install deps:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate   # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+5. (Optional) Copy environment defaults:
+   ```bash
+   cp .env.example .env
+   ```
+6. Initialize the database with sample data:
+   ```bash
+   python init_db.py --seed
+   ```
+7. Run the Flask API (choose one):
+   ```bash
+   # Option A: Python entrypoint
+   python app.py
+
+   # Option B: flask run
+   export FLASK_APP=app.py
+   export FLASK_DEBUG=1
+   flask run --host 0.0.0.0 --port 5001
+   ```
+
+The API runs at http://localhost:5001
+
 ### Setup Instructions
 
 1. **Start PostgreSQL database:**
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
 2. **Create virtual environment:**
    ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   python3 -m venv .venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
    ```
 
 3. **Install dependencies:**
@@ -42,7 +80,7 @@ A Flask-based REST API for tool inventory management, calibration tracking, and 
    python app.py
    ```
 
-The API will be available at http://localhost:5000
+The API will be available at http://localhost:5001
 
 ### Verify Setup
 ```bash
@@ -50,10 +88,10 @@ The API will be available at http://localhost:5000
 docker ps
 
 # Test API health
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 
 # List sample tools
-curl http://localhost:5000/api/tools
+curl http://localhost:5001/api/tools
 ```
 
 ## 🗄️ Database
@@ -80,7 +118,7 @@ docker exec -it db psql -U postgres -d postgres
 docker exec -it db psql -U postgres -d postgres -c "SELECT * FROM tools;"
 
 # Stop database
-docker-compose down
+docker compose down
 ```
 
 ## 📡 API Endpoints
@@ -149,15 +187,15 @@ SECRET_KEY=your-secret-key-here
 ### Testing API
 ```bash
 # Health check
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 
 # Create user
-curl -X POST http://localhost:5000/api/users \
+curl -X POST http://localhost:5001/api/users \
   -H "Content-Type: application/json" \
   -d '{"edipi":"1234567890","first_name":"John","last_name":"Doe"}'
 
 # Check out tool
-curl -X POST http://localhost:5000/api/transactions/checkout \
+curl -X POST http://localhost:5001/api/transactions/checkout \
   -H "Content-Type: application/json" \
   -d '{"tool_id":"123456789","user_edipi":"1234567890","purpose":"Maintenance"}'
 ```
@@ -167,7 +205,7 @@ curl -X POST http://localhost:5000/api/transactions/checkout \
 ### Using Gunicorn
 ```bash
 pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
+gunicorn -w 4 -b 0.0.0.0:5001 app:app
 ```
 
 ### Production Environment
