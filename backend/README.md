@@ -42,7 +42,7 @@ A Flask-based REST API for tool inventory management, calibration tracking, and 
    python app.py
    ```
 
-The API will be available at http://localhost:5000
+The API will be available at http://localhost:5001
 
 ### Verify Setup
 ```bash
@@ -50,10 +50,10 @@ The API will be available at http://localhost:5000
 docker ps
 
 # Test API health
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 
 # List sample tools
-curl http://localhost:5000/api/tools
+curl http://localhost:5001/api/tools
 ```
 
 ## 🗄️ Database
@@ -149,15 +149,15 @@ SECRET_KEY=your-secret-key-here
 ### Testing API
 ```bash
 # Health check
-curl http://localhost:5000/api/health
+curl http://localhost:5001/api/health
 
 # Create user
-curl -X POST http://localhost:5000/api/users \
+curl -X POST http://localhost:5001/api/users \
   -H "Content-Type: application/json" \
   -d '{"edipi":"1234567890","first_name":"John","last_name":"Doe"}'
 
 # Check out tool
-curl -X POST http://localhost:5000/api/transactions/checkout \
+curl -X POST http://localhost:5001/api/transactions/checkout \
   -H "Content-Type: application/json" \
   -d '{"tool_id":"123456789","user_edipi":"1234567890","purpose":"Maintenance"}'
 ```
@@ -167,7 +167,7 @@ curl -X POST http://localhost:5000/api/transactions/checkout \
 ### Using Gunicorn
 ```bash
 pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
+gunicorn -w 4 -b 0.0.0.0:5001 app:app
 ```
 
 ### Production Environment
